@@ -72,11 +72,11 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .quick{position:absolute;left:0;width:calc(50% - 6px);min-width:150px;top:calc(100% + 6px);z-index:1;background:var(--panel);border:2px solid var(--blue);border-radius:8px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .quick.right{left:auto;right:0}
 @media(prefers-reduced-motion:no-preference){
-.quick{animation:unfold .26s cubic-bezier(.2,.8,.3,1)}
-.quick button{animation:drop .28s cubic-bezier(.2,.8,.3,1) both .05s}
-.quick button+button{animation-delay:.16s}
-@keyframes unfold{from{opacity:0;clip-path:inset(0 0 100% 0 round 8px)}to{opacity:1;clip-path:inset(0 0 0 0 round 8px)}}
-@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.quick{animation:show .2s ease-out;perspective:600px}
+.quick button{transform-origin:top;animation:fold .5s cubic-bezier(.3,.7,.3,1) both}
+.quick button+button{animation-delay:.38s}
+@keyframes show{from{opacity:0}}
+@keyframes fold{from{height:0;min-height:0;opacity:0;transform:rotateX(-85deg)}55%{opacity:1}to{height:52px;min-height:52px;transform:none}}
 }
 .quick button{display:block;width:100%;min-height:52px;border:0;border-radius:0;padding:0 8px;white-space:nowrap}
 .quick button+button{border-top:1px solid var(--line)}
@@ -207,7 +207,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 12 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 13 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -426,7 +426,7 @@ let pressing=false;
 function offer(o){const was=!$('quick').hidden;$('quick').hidden=!o;if(o&&!was)for(const t of[0,450])setTimeout(reveal,t)} // drugič, ko je tipkovnica že odprta
 function reveal(){ // ponudba ne sme biti pod spodnjim menijem ali tipkovnico
   if($('quick').hidden)return;
-  const v=window.visualViewport,h=v?v.offsetTop+v.height:innerHeight,by=$('quick').getBoundingClientRect().bottom+76-h;
+  const v=window.visualViewport,h=v?v.offsetTop+v.height:innerHeight,by=$('quick').getBoundingClientRect().top+110+76-h;
   if(by>0)scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 const using=()=>['tin','tout'].includes(document.activeElement?.id)||$('quick').contains(document.activeElement);
