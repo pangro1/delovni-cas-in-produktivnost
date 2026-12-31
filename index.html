@@ -229,7 +229,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 22 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 23 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -572,8 +572,19 @@ $('gosettings').onclick=()=>tab('nastavitve');
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,DROID=/Android/.test(UA);
 const INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Viber|WhatsApp|Snapchat|TikTok|musical_ly|LinkedInApp|Line\//i.test(UA)||IOS&&!/Safari\//.test(UA)||DROID&&/; wv\)/.test(UA);
 const HERE=location.origin+location.pathname,NOCHROME=DROID&&location.hash==='#brez-chroma';let ask=null;
+// ?namesti: prišel je iz Messengerja, zato se vodič pokaže, tudi če ga je tu nekoč že zaprl
+const SENT=/[?&]namesti\b/.test(location.search);if(SENT)history.replaceState(null,'',HERE);
+// Chrome dovoli namestitveno okno šele po prvem tapu in približno 30 s na strani, zato gumb odšteva do takrat
+const CHROME=DROID&&!INAPP&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Firefox/.test(UA),READY=32;
+let waiting=0,since=Date.now(),failed=false;
+function countdown(){
+  clearInterval(waiting);const show=()=>{const n=READY-Math.floor((Date.now()-since)/1000);
+    if(ask||$('install').hidden){clearInterval(waiting);waiting=0;return}
+    if(n<=-6){clearInterval(waiting);waiting=0;failed=true;guide();return}
+    $('ingo').textContent=n>0?'Chrome pripravlja, še '+n+' s':'Še trenutek …'};
+  waiting=setInterval(show,500);show()}
 // Android: povezava odpre Chrome; če ga ni, se vrne sem z oznako in ponudi privzeti brskalnik
-const toChrome=any=>'intent://'+HERE.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;'+(any?'':'package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(HERE+'#brez-chroma')+';')+'end';
+const toChrome=any=>'intent://'+HERE.replace(/^https?:\/\//,'')+'?namesti#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;'+(any?'':'package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(HERE+'#brez-chroma')+';')+'end';
 const SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.8L16 7M7.5 10.5H5.5v10h13v-10h-2"/></svg>';
 function guide(){
   const steps=a=>{$('ins').innerHTML=a.map(x=>'<li>'+x+'</li>').join('')},go=(t,f)=>{$('ingo').hidden=!t;$('ingo').textContent=t||'';$('ingo').onclick=f||null;$('insaf').hidden=true};
@@ -590,8 +601,10 @@ function guide(){
   }else{
     $('inh').textContent='Dodaj Premike na začetni zaslon';
     $('inp').textContent='Potem vpisuj vedno v aplikaciji z ikone. Vnosi iz brskalnika se vanjo ne prenesejo vedno.';
-    if(ask){go('Dodaj na začetni zaslon',async()=>{const q=ask;ask=null;q.prompt();const c=await q.userChoice.catch(()=>null);if(c?.outcome==='accepted')closeGuide();else guide()});steps([]);return}
+    if(ask){go('Dodaj na začetni zaslon',async()=>{const q=ask;ask=null;q.prompt();const c=await q.userChoice.catch(()=>null);if(c?.outcome==='accepted')closeGuide();else{since=Date.now();guide()}});steps([]);return}
     go();
+    if(CHROME&&!failed){go('Dodaj na začetni zaslon',countdown);if(waiting)countdown();$('inor').textContent='Hitreje, brez čakanja:'}
+    if(failed)$('inor').textContent='Chrome okna ni ponudil. Morda je ikona že na telefonu, sicer jo dodaj tako:';
     steps(IOS?[/CriOS/.test(UA)?'Tapni '+SHARE+' <b>Deli</b> (Share) ob naslovu strani.':'Tapni '+SHARE+' <b>Deli</b> (Share). Če ga ne vidiš, najprej tapni <b>⋯</b>.','Podrsaj navzdol in izberi <b>Dodaj na začetni zaslon</b> (Add to Home Screen).','Tapni <b>Dodaj</b> (Add) in odpri Premike z nove ikone.']:
       ['Tapni meni <b>⋮</b> v kotu brskalnika.','Izberi <b>Dodaj na začetni zaslon</b> ali <b>Namesti aplikacijo</b>.','Potrdi in odpri Premike z nove ikone.']);
   }
@@ -600,7 +613,7 @@ function closeGuide(){if(!INAPP)try{localStorage.setItem(KEY+'.hint','1')}catch{
 $('hideinstall').onclick=closeGuide;
 $('incopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(HERE);ok=true}catch{const t=el('textarea');t.value=HERE;$('install').append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
   toast(ok?'Povezava je kopirana. Prilepi jo v '+(IOS?'Safari':'brskalnik')+'.':'Kopiranje ni uspelo. Uporabi meni v kotu.')};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!$('install').hidden)guide()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;failed=false;clearInterval(waiting);waiting=0;if(!$('install').hidden)guide()});
 addEventListener('appinstalled',()=>{if(!$('install').hidden)closeGuide();toast('Premiki so na začetnem zaslonu. Odpri jih z ikone.')});
 $('export').onclick=async()=>{
   $('berr').textContent='';
@@ -676,7 +689,7 @@ addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 load();paint();
 const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let hint=null;try{hint=localStorage.getItem(KEY+'.hint')}catch{}
-guide();$('install').hidden=alone||!INAPP&&!!hint||!matchMedia('(pointer:coarse)').matches;
+guide();$('install').hidden=alone||!INAPP&&!SENT&&!!hint||!matchMedia('(pointer:coarse)').matches;
 if(INAPP&&DROID&&!alone&&!NOCHROME){ // enkrat poskusi sam, šele ko je stran v celoti naložena
   const out=()=>setTimeout(()=>{try{if(sessionStorage.getItem(KEY+'.out'))return;sessionStorage.setItem(KEY+'.out','1')}catch{return}location.href=toChrome()},400);
   if(document.readyState==='complete')out();else addEventListener('load',out);
