@@ -130,8 +130,16 @@ nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;st
 nav [aria-current=page] svg{color:var(--beam)}
 nav button[aria-current=page]{color:var(--ink);font-weight:650;border-top-color:var(--beam)}
 nav button:focus-visible{outline-offset:-3px}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 12px + env(safe-area-inset-bottom));max-width:488px;margin:0 auto;background:var(--ink);color:var(--floor);border-radius:6px;padding:12px 16px;z-index:3}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 12px + env(safe-area-inset-bottom));max-width:488px;margin:0 auto;background:var(--ink);color:var(--floor);border-radius:6px;padding:12px 16px;z-index:5}
 #toast:empty{display:none}
+#install{position:fixed;inset:0;z-index:4;background:var(--floor);overflow:auto;overscroll-behavior:contain;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
+#install>div{max-width:440px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px}
+#install img{border-radius:19px;margin:0 auto}#install h2{font-size:25px;line-height:1.25;text-align:center}#inp{text-align:center}
+#inor:empty,#ins:empty{display:none}
+#ins{list-style:none;margin:0;padding:0;counter-reset:k;display:grid;gap:10px}
+#ins li{counter-increment:k;position:relative;padding:12px 14px 12px 54px;background:var(--panel);border-radius:8px}
+#ins li::before{content:counter(k);position:absolute;left:14px;top:11px;width:27px;height:27px;border-radius:50%;background:var(--blue);color:var(--on-blue);font-weight:650;display:grid;place-items:center}
+#ins svg{width:21px;height:21px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 td{padding:7px 0;border-top:1px solid var(--line)}
 td:last-child{text-align:right;font-weight:650}
@@ -145,11 +153,6 @@ td:last-child{text-align:right;font-weight:650}
     <button type="button" id="prev" aria-label="Prejšnji dan">‹</button>
     <div class="mid"><h1 id="dayname"></h1><span class="soft" id="dayfull"></span><input type="date" id="date" aria-label="Izberi datum"></div>
     <button type="button" id="next" aria-label="Naslednji dan">›</button>
-  </div>
-  <div class="panel" id="install" hidden>
-    <h2>Najprej na začetni zaslon</h2>
-    <p class="soft">V meniju brskalnika izberi »Dodaj na začetni zaslon« in potem vpisuj v aplikaciji z ikone. Na iPhonu ima ta svojo shrambo, zato vnosi od tu ne gredo z njo.</p>
-    <button type="button" class="wide" id="hideinstall" style="margin-top:12px">Razumem</button>
   </div>
   <div class="panel" id="first" hidden>
     <h2>Vpiši svoje stanje ur</h2>
@@ -226,12 +229,22 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 20 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 21 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
 <button type="button" data-tab="vnos">Vnos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 3.6a1.9 1.9 0 0 1 2.7 2.7L13 14.4l-3.6.9.9-3.6z"/></svg></button><button type="button" data-tab="dnevi">Dnevi<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01"/></svg></button><button type="button" data-tab="meseci">Meseci<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17M6.5 17v-4M12 17V8.5M17.5 17V4"/></svg></button><button type="button" data-tab="nastavitve">Nastavitve<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/></svg></button>
 </div></nav>
+<div id="install" role="dialog" aria-modal="true" aria-labelledby="inh" hidden><div>
+  <img src="icon-192.png" width="84" height="84" alt="">
+  <h2 id="inh"></h2>
+  <p id="inp"></p>
+  <button type="button" class="main" id="ingo" hidden></button>
+  <p class="soft" id="inor"></p>
+  <ol id="ins"></ol>
+  <button type="button" class="wide" id="incopy" hidden>Kopiraj povezavo</button>
+  <button type="button" class="wide" id="hideinstall"></button>
+</div></div>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -554,7 +567,38 @@ $('sform').onsubmit=e=>{e.preventDefault();
   document.activeElement?.blur();$('reg').placeholder=s.pause;if(auto)syncTimes();preview();render();toast('Nastavitve so shranjene.');
 };
 $('gosettings').onclick=()=>tab('nastavitve');
-$('hideinstall').onclick=()=>{try{localStorage.setItem(KEY+'.hint','1')}catch{}$('install').hidden=true;render()};
+// vodič do ikone na začetnem zaslonu; v brskalniku znotraj Messengerja ipd. najprej pokaže pot v pravi brskalnik
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,DROID=/Android/.test(UA);
+const INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Viber|WhatsApp|Snapchat|TikTok|musical_ly|LinkedInApp|Line\//i.test(UA)||IOS&&!/Safari\//.test(UA)||DROID&&/; wv\)/.test(UA);
+const HERE=location.origin+location.pathname;let ask=null;
+const SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.8L16 7M7.5 10.5H5.5v10h13v-10h-2"/></svg>';
+function guide(){
+  const steps=a=>{$('ins').innerHTML=a.map(x=>'<li>'+x+'</li>').join('')},go=(t,f)=>{$('ingo').hidden=!t;$('ingo').textContent=t||'';$('ingo').onclick=f||null};
+  $('inor').textContent='';$('incopy').hidden=!INAPP;$('hideinstall').textContent=INAPP?'Samo poglej tukaj':'Nadaljuj brez ikone';
+  if(INAPP){
+    const b=IOS?'Safari':'brskalnik';
+    $('inh').textContent='Najprej odpri '+(IOS?'v Safariju':'v brskalniku');
+    $('inp').textContent='Tukaj ikone ni mogoče shraniti, vnosi pa bi ostali samo v tem oknu.';
+    go('Odpri '+(IOS?'v Safariju':'v brskalniku'),()=>{
+      location.href=IOS?'x-safari-'+HERE:'intent://'+HERE.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+encodeURIComponent(HERE)+';end';
+      setTimeout(()=>{if(!document.hidden)$('inor').textContent='Se '+b+' ni odprl? Aplikacija ga je zadržala, zato uporabi spodnja koraka.'},1500)});
+    $('inor').textContent='Če gumb ne deluje:';
+    steps(['V kotu tega okna tapni <b>⋯</b>, <b>⋮</b> ali '+SHARE+'.','Izberi <b>Odpri v brskalniku</b> (Open in browser).']);
+  }else{
+    $('inh').textContent='Dodaj Premike na začetni zaslon';
+    $('inp').textContent='Potem vpisuj vedno v aplikaciji z ikone. Vnosi iz brskalnika se vanjo ne prenesejo vedno.';
+    if(ask){go('Dodaj na začetni zaslon',async()=>{const q=ask;ask=null;q.prompt();const c=await q.userChoice.catch(()=>null);if(c?.outcome==='accepted')closeGuide();else guide()});steps([]);return}
+    go();
+    steps(IOS?['Tapni '+SHARE+' <b>Deli</b> (Share). Če ga ne vidiš, najprej tapni <b>⋯</b>.','Podrsaj navzdol in izberi <b>Dodaj na začetni zaslon</b> (Add to Home Screen).','Tapni <b>Dodaj</b> (Add) in odpri Premike z nove ikone.']:
+      ['Tapni meni <b>⋮</b> v kotu brskalnika.','Izberi <b>Dodaj na začetni zaslon</b> ali <b>Namesti aplikacijo</b>.','Potrdi in odpri Premike z nove ikone.']);
+  }
+}
+function closeGuide(){if(!INAPP)try{localStorage.setItem(KEY+'.hint','1')}catch{}$('install').hidden=true;render()}
+$('hideinstall').onclick=closeGuide;
+$('incopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(HERE);ok=true}catch{const t=el('textarea');t.value=HERE;$('install').append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
+  toast(ok?'Povezava je kopirana. Prilepi jo v '+(IOS?'Safari':'brskalnik')+'.':'Kopiranje ni uspelo. Uporabi meni v kotu.')};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!$('install').hidden)guide()});
+addEventListener('appinstalled',()=>{if(!$('install').hidden)closeGuide();toast('Premiki so na začetnem zaslonu. Odpri jih z ikone.')});
 $('export').onclick=async()=>{
   $('berr').textContent='';
   if(blocked){$('berr').textContent=NOSAVE;return}
@@ -606,7 +650,7 @@ const TABS=['vnos','dnevi','meseci','nastavitve'];
   const drop=()=>{if(g?.on){const e=g.e,x=e.style.transform;e.style.transform='';if(!calm()&&e.animate)e.animate([{transform:x},{transform:'none'}],{duration:220,easing:'ease-out'})}g=null};
   addEventListener('touchstart',e=>{
     if(busy)return;if(e.touches.length>1){drop();return}
-    const t=e.touches[0];if(t.clientX<22||t.clientX>innerWidth-22||e.target.closest?.('.quick')||e.target===document.activeElement&&e.target.matches('input'))return; // rob je sistemska gesta
+    const t=e.touches[0];if(t.clientX<22||t.clientX>innerWidth-22||e.target.closest?.('.quick,#install')||e.target===document.activeElement&&e.target.matches('input'))return; // rob je sistemska gesta
     const i=now();g={x:t.clientX,y:t.clientY,t:e.timeStamp,i,e:$('tab-'+TABS[i]),d:0,on:false}},{passive:true});
   addEventListener('touchmove',e=>{
     if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
@@ -629,7 +673,7 @@ addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 load();paint();
 const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let hint=null;try{hint=localStorage.getItem(KEY+'.hint')}catch{}
-$('install').hidden=alone||!!hint||!matchMedia('(pointer:coarse)').matches;
+guide();$('install').hidden=alone||!INAPP&&!!hint||!matchMedia('(pointer:coarse)').matches;
 showDay(cur);openExtra(false);render();tab('vnos'); // odpre se vedno z zaprtimi dodatki
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
