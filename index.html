@@ -92,6 +92,8 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .quick button+button{border-top:1px solid var(--line)}
 .quick button[aria-pressed=true]{background:var(--blue);color:var(--on-blue);font-weight:650}
 .clock{position:relative}
+.cover{position:absolute;inset:0 48px 0 0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.clock.on>input{outline:3px solid var(--beam);outline-offset:2px}
 .clock>input{padding:0 48px 0 12px;text-align:center}
 .pick{position:absolute;right:1px;top:1px;width:46px;height:48px;border-left:1px solid var(--line);display:grid;place-items:center;border-radius:0 5px 5px 0;overflow:hidden}
 .pick svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -160,7 +162,7 @@ td:last-child{text-align:right;font-weight:650}
       </div>
       <div role="group" aria-labelledby="ovl"><span class="lab" id="ovl">Ure tega dne</span>
         <div class="seg slide" id="mseg"><button type="button" id="mh" aria-pressed="true">Plus ali minus</button><button type="button" id="mt" aria-pressed="false">Prihod in odhod</button></div>
-        <div id="boxes"><div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
+        <div id="boxes"><div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="cover" id="tinc" aria-hidden="true"></span><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="cover" id="toutc" aria-hidden="true"></span><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
         <p class="soft sum" id="tsum"></p>
         <div class="time" id="boxh"><button type="button" class="sign" id="ovs" data-neg="0">+ nadure</button>
         <input id="ovt" inputmode="numeric" maxlength="6" placeholder="hh:mm" aria-label="Ure in minute" aria-describedby="err"></div></div>
@@ -217,7 +219,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 17 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 18 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -336,7 +338,7 @@ function tval(id){ // 545, 0545, 5:45 in 5.45 so 5:45; samo 6 je 6:00; prazno je
   const h=+m[1],n=+m[2];return n<60&&(h<24||h===24&&!n)?(h%24)*60+n:NaN;
 }
 const goodTimes=(a,z)=>Number.isInteger(a)&&Number.isInteger(z)&&a!==z;
-function setMode(m){mode=m;$('mseg').classList.toggle('t',m==='t');$('quick').hidden=true;$('mt').setAttribute('aria-pressed',m==='t');$('mh').setAttribute('aria-pressed',m==='h');$('boxt').hidden=m!=='t';$('boxh').hidden=m!=='h'}
+function setMode(m){mode=m;covers(true);$('mseg').classList.toggle('t',m==='t');$('quick').hidden=true;$('mt').setAttribute('aria-pressed',m==='t');$('mh').setAttribute('aria-pressed',m==='h');$('boxt').hidden=m!=='t';$('boxh').hidden=m!=='h'}
 let auto=false; // plus/minus je izračunan iz prihoda in odhoda
 function syncTimes(){ // velja zadnji vnos: časa izpolnita plus/minus
   const a=tval('tin'),z=tval('tout');
@@ -463,8 +465,6 @@ function glide(m,change){
 }
 for(const m of['h','t'])$('m'+m).onclick=()=>glide(m,()=>{setMode(m);dirty=true;$('err').textContent='';preview()});
 $('sbs').onclick=()=>setSign('sb',!+$('sbs').dataset.neg);
-// ponudba terminov je odprta, dokler je v uporabi polje Prihod ali Odhod
-let pressing=false;
 // zapiranje: ponudba je takoj zaprta, njena slika pa se zloži nazaj navzgor (drugi termin, nato prvi)
 function foldOffer(){
   const q=$('quick');document.querySelectorAll('.going').forEach(e=>e.remove());
@@ -481,24 +481,26 @@ function reveal(){ // ponudba ne sme biti pod spodnjim menijem ali tipkovnico
   if(by>0)scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 const using=()=>['tin','tout'].includes(document.activeElement?.id)||$('quick').contains(document.activeElement);
-const closeSoon=()=>setTimeout(()=>{if(!pressing&&!using()){offer(false);lockTimes(true)}},150);
-// prvi tap odpre samo ponudbo, drugi v isto polje tipkovnico; potem do odhoda iz obeh polj velja tipkanje
-let armed=false;
-function lockTimes(o){$('tin').readOnly=$('tout').readOnly=o;armed=false}
-function typeTime(i,again){lockTimes(false);offer(false);if(again){i.blur();i.focus()}setTimeout(()=>i.select())} // nov fokus odpre tipkovnico na iPhonu
-for(const i of[$('tin'),$('tout')]){
-  i.addEventListener('click',()=>{if(!i.readOnly)return;if(armed===i)typeTime(i,true);else armed=i});
-  i.addEventListener('keydown',e=>{if(i.readOnly&&(e.key.length===1&&!e.ctrlKey&&!e.metaKey||e.key==='Backspace'))typeTimeNow(i)}); // prava tipkovnica
+// polji pokriva prozoren pokrov: prvi tap zadene pokrov in odpre samo ponudbo, pokrov izgine,
+// zato je drugi tap navaden tap v polje in telefon sam odpre tipkovnico. Ko polji nista več v uporabi, se pokrova vrneta.
+const TIMES=['tin','tout'];
+function covers(o,at){for(const i of TIMES){$(i+'c').hidden=!o||i===at;$(i).parentNode.classList.toggle('on',i===at)}}
+function rest(){offer(false);covers(true)}
+function openAt(i){document.activeElement?.blur();covers(true,i);$('quick').classList.toggle('right',i==='tout');offer(true)}
+const closeSoon=()=>setTimeout(()=>{if(using()||!$('quick').hidden&&document.activeElement===document.body)return;rest()},150);
+for(const i of TIMES){
+  $(i+'c').onclick=()=>openAt(i);
+  document.querySelector(`label[for=${i}]`).onclick=e=>{if(!$(i+'c').hidden){e.preventDefault();openAt(i)}};
 }
-function typeTimeNow(i){lockTimes(false);offer(false);i.select()}
-lockTimes(true);
-$('quick').onpointerdown=e=>{pressing=true;e.preventDefault()};
-for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(pressing){setTimeout(()=>{pressing=false;closeSoon()},300)}});
-$('boxt').addEventListener('focusin',e=>{if(e.target.id==='tin'||e.target.id==='tout'){$('quick').classList.toggle('right',e.target.id==='tout');armed=false;offer(e.target.readOnly)}else if(!$('quick').contains(e.target))offer(false)});
+addEventListener('pointerup',e=>{ // tap drugam zapre ponudbo; drsenje je ne
+  if($('quick').hidden||$('quick').contains(e.target)||e.target.closest?.('.clock,label'))return;rest()});
+$('boxt').addEventListener('focusin',e=>{
+  if(TIMES.includes(e.target.id)){offer(false);covers(false);const i=e.target;setTimeout(()=>{if(document.activeElement===i)i.select()})}
+  else if(!$('quick').contains(e.target))rest()});
 $('boxt').addEventListener('focusout',closeSoon);
 $('boxt').addEventListener('keydown',e=>{if(e.key==='Escape')offer(false)});
 for(const[a,z]of SHIFTS){const b=el('button','',a+'–'+z);b.type='button';
-  b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview();offer(false);document.activeElement?.blur()};$('quick').append(b)}
+  b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview();document.activeElement?.blur();rest()};$('quick').append(b)}
 $('ovt').onfocus=()=>setTimeout(()=>$('ovt').select()); // nova številka zamenja staro
 $('ovt').onchange=()=>{if(raw.length===1)putHours(raw+'00');preview()}; // samo 8 je 08:00
 for(const i of['tin','tout']){
