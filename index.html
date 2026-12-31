@@ -15,10 +15,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;
---floor:#e9edf2;--panel:#fff;--ink:#17212d;--soft:#51606f;--line:#cbd3dc;--blue:#1b4f9c;--on-blue:#fff;--bar:#6f93c6;--beam:#d9560b;--beam-text:#a83f04;--bad:#b3261e;--field:#fff}
+:root{color-scheme:light dark;--see:82%;
+--floor:#e9edf2;--panel:#fff;--ink:#17212d;--soft:#43505d;--line:#cbd3dc;--blue:#1b4f9c;--on-blue:#fff;--bar:#6f93c6;--beam:#d9560b;--beam-text:#a83f04;--bad:#b3261e;--field:#fff}
 @media(prefers-color-scheme:dark){:root{
---floor:#121a24;--panel:#1b2632;--ink:#eef2f6;--soft:#a7b4c1;--line:#384757;--blue:#8db6f2;--on-blue:#0e1a2a;--bar:#54799f;--beam:#ff8a45;--beam-text:#ff9d63;--bad:#ff9a92;--field:#121a24}}
+--see:70%;--floor:#121a24;--panel:#1b2632;--ink:#eef2f6;--soft:#bac6d2;--line:#384757;--blue:#8db6f2;--on-blue:#0e1a2a;--bar:#54799f;--beam:#ff8a45;--beam-text:#ff9d63;--bad:#ff9a92;--field:#121a24}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -27,7 +27,7 @@ html{background:var(--floor)}
 #bg::after{content:'';position:absolute;inset:0;background:var(--floor);opacity:.62}
 #bg:not([style])::after{opacity:1}
 #bg.dim{filter:blur(22px);transform:scale(1.15)}
-#whole{position:fixed;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:100%;height:100vh;z-index:-1;background:bottom/contain no-repeat;opacity:.85}
+#whole{position:fixed;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:100%;height:min(calc(100vw*var(--ratio,1)),calc(100vh - 64px));z-index:-1;background:bottom/contain no-repeat;opacity:.9;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
 #fade{position:fixed;left:0;top:0;width:100%;height:calc(env(safe-area-inset-top) + 110px);z-index:-1;background:linear-gradient(var(--floor) env(safe-area-inset-top),transparent)}
 #dayfull{color:var(--ink)}
 .month h2,#ver{color:var(--ink);background:var(--panel);border-radius:6px;padding:4px 12px;width:fit-content}
@@ -71,6 +71,13 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 #boxt{position:relative}
 .quick{position:absolute;left:0;width:calc(50% - 6px);min-width:150px;top:calc(100% + 6px);z-index:1;background:var(--panel);border:2px solid var(--blue);border-radius:8px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .quick.right{left:auto;right:0}
+@media(prefers-reduced-motion:no-preference){
+.quick{animation:unfold .26s cubic-bezier(.2,.8,.3,1)}
+.quick button{animation:drop .28s cubic-bezier(.2,.8,.3,1) both .05s}
+.quick button+button{animation-delay:.16s}
+@keyframes unfold{from{opacity:0;clip-path:inset(0 0 100% 0 round 8px)}to{opacity:1;clip-path:inset(0 0 0 0 round 8px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+}
 .quick button{display:block;width:100%;min-height:52px;border:0;border-radius:0;padding:0 8px;white-space:nowrap}
 .quick button+button{border-top:1px solid var(--line)}
 .quick button[aria-pressed=true]{background:var(--blue);color:var(--on-blue);font-weight:650}
@@ -88,6 +95,13 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .num{font-size:27px;line-height:1.2;font-weight:700}
 .beam{color:var(--beam-text)}
 .rack{display:block;width:100%;height:auto;margin-top:12px}
+#form{position:relative;z-index:1}
+.ghost{color:var(--soft);opacity:.6}
+@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) and (color:color-mix(in srgb,red,blue)){
+.panel,.list,.month h2,#ver{background:color-mix(in srgb,var(--panel) var(--see),transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.panel button:not(.main,[aria-pressed=true]),.dayhead button{background:color-mix(in srgb,var(--panel) 45%,transparent)}
+.panel .quick button:not([aria-pressed=true]){background:var(--panel)}
+}
 .list{list-style:none;margin:8px 0 0;padding:0;background:var(--panel);border-radius:8px;overflow:hidden}
 .list li+li{border-top:1px solid var(--line)}
 .row{width:100%;border:0;border-radius:0;background:none;text-align:left;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
@@ -142,7 +156,7 @@ td:last-child{text-align:right;font-weight:650}
         <input id="ovt" inputmode="numeric" maxlength="6" placeholder="hh:mm" aria-label="Ure in minute" aria-describedby="err"></div>
       </div>
     </div>
-    <div class="result"><div><div class="big" id="rate">–</div><span class="soft">premikov na uro</span></div>
+    <div class="result"><div><div class="big" id="rate">–</div><span class="soft" id="ratel">premikov na uro</span></div>
       <div class="right soft" id="hours"></div></div>
     <p class="err" id="err" role="alert"></p>
     <button class="main" id="save">Shrani dan</button>
@@ -193,7 +207,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 11 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 12 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -324,7 +338,11 @@ const sign=n=>(n>0?'+':'')+hm(n), t5=m=>hm(m).padStart(5,'0');
 function openExtra(o){$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Skrij dodatke':'Dodaj transporte, ure, pavzo'}
 function preview(){
   const r=readForm(),d=r.d;
-  $('rate').textContent=d?f1(rateOf(d,db.settings)):'–';
+  // brez vnosa pokaže bled zadnji rezultat pred tem dnem
+  const none=$('moves').value.trim()==='',off=none&&!!d,last=none&&!off&&compute(db).filter(x=>x.r!==null&&x.k<cur).pop();
+  $('rate').textContent=d&&d.p!==null?f1(rateOf(d,db.settings)):last?f1(last.r):'–';
+  $('rate').hidden=none&&!last;$('rate').classList.toggle('ghost',!!last);
+  $('ratel').textContent=!none?'premikov na uro':off?'Dan brez premikov se v povprečje ne šteje.':last?'zadnji vnos, '+dshort(last.k).toLowerCase():'Vpiši premike in tu se pokaže rezultat na uro.';
   $('hours').textContent=d&&d.p!==null?hm(mins(d,db.settings))+' dejanskega dela':'';
   const a=tval('tin'),z=tval('tout'),x={a,z};
   const both=goodTimes(a,z),h=readHours();
@@ -405,7 +423,12 @@ for(const m of['h','t'])$('m'+m).onclick=()=>{setMode(m);dirty=true;$('err').tex
 $('sbs').onclick=()=>setSign('sb',!+$('sbs').dataset.neg);
 // ponudba terminov je odprta, dokler je v uporabi polje Prihod ali Odhod
 let pressing=false;
-function offer(o){$('quick').hidden=!o}
+function offer(o){const was=!$('quick').hidden;$('quick').hidden=!o;if(o&&!was)for(const t of[0,450])setTimeout(reveal,t)} // drugič, ko je tipkovnica že odprta
+function reveal(){ // ponudba ne sme biti pod spodnjim menijem ali tipkovnico
+  if($('quick').hidden)return;
+  const v=window.visualViewport,h=v?v.offsetTop+v.height:innerHeight,by=$('quick').getBoundingClientRect().bottom+76-h;
+  if(by>0)scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
 const using=()=>['tin','tout'].includes(document.activeElement?.id)||$('quick').contains(document.activeElement);
 const closeSoon=()=>setTimeout(()=>{if(!pressing&&!using())offer(false)},150);
 $('quick').onpointerdown=e=>{pressing=true;e.preventDefault()};
@@ -471,6 +494,7 @@ const mem={get(k){try{return localStorage.getItem(KEY+k)}catch{return null}},set
 function paint(){
   const pic=mem.get('.photo'),own=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(pic||'');let k=mem.get('.bg')||'racks';if(k==='photo'&&!own)k='racks';
   const u=k==='photo'?pic:k==='racks'?'ozadje.jpg':'';
+  if(u){const im=new Image();im.onload=()=>$('whole').style.setProperty('--ratio',im.naturalHeight/im.naturalWidth);im.src=u}
   if(u)$('bg').style.backgroundImage='url("'+u+'")';else $('bg').removeAttribute('style');
   document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===k));
   const w=k==='photo'?mem.get('.fit')==='whole':k==='racks'&&mem.get('.fit0')!=='fill';$('own').hidden=k==='none';$('newphoto').hidden=k!=='photo';$('bg').classList.toggle('dim',w);
