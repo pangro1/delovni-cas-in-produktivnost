@@ -56,8 +56,16 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .seg button{padding:0 6px;font-size:15px;color:var(--soft)}
 .seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
 .seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:650}
-input[type=time]{padding:0 4px;-webkit-appearance:none;appearance:none;display:block;line-height:48px;text-align:center}
-input[type=time]::-webkit-date-and-time-value{text-align:center}
+.quick{margin-bottom:12px}
+.quick button{padding:0 4px;white-space:nowrap}
+.quick button[aria-pressed=true]{border:2px solid var(--blue);font-weight:650}
+.clock{position:relative}
+.clock>input{padding:0 48px 0 12px;text-align:center}
+.pick{position:absolute;right:1px;top:1px;width:46px;height:48px;border-left:1px solid var(--line);display:grid;place-items:center;border-radius:0 5px 5px 0;overflow:hidden}
+.pick svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pick input{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}
+.pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+.pick:focus-within{outline:3px solid var(--beam);outline-offset:-3px}
 .sum:empty{display:none}.sum{margin:8px 0}
 .result{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px}
 .big{font-size:46px;line-height:1;font-weight:750;letter-spacing:-.02em}
@@ -112,7 +120,7 @@ td:last-child{text-align:right;font-weight:650}
       </div>
       <div role="group" aria-labelledby="ovl"><span class="lab" id="ovl">Ure tega dne</span>
         <div class="seg"><button type="button" id="mh" aria-pressed="true">Plus ali minus</button><button type="button" id="mt" aria-pressed="false">Prihod in odhod</button></div>
-        <div class="two" id="boxt" hidden><div><label for="tin">Prihod</label><input type="time" id="tin" aria-describedby="err"></div><div><label for="tout">Odhod</label><input type="time" id="tout" aria-describedby="err"></div></div>
+        <div id="boxt" hidden><div class="two quick" id="quick" role="group" aria-label="Hitri vnos urnika"></div><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div></div>
         <p class="soft sum" id="tsum"></p>
         <div class="time" id="boxh"><button type="button" class="sign" id="ovs" data-neg="0">+ nadure</button>
         <input id="ovh" inputmode="numeric" maxlength="2" placeholder="ure" aria-label="Ure" aria-describedby="err"><b>:</b><input id="ovm" inputmode="numeric" maxlength="2" placeholder="min" aria-label="Minute" aria-describedby="err"></div>
@@ -158,6 +166,7 @@ td:last-child{text-align:right;font-weight:650}
     <input type="file" id="file" accept=".json,application/json" hidden aria-label="Datoteka s kopijo">
     <p class="err" id="berr" role="alert"></p>
   </div>
+  <p class="soft" id="ver" style="margin-top:16px;text-align:center">Različica 7 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -174,7 +183,7 @@ let mode='h',db={v:1,settings:{...DEF},days:{},backup:null}, cur=today(), dirty=
 function base(s){return s.shift-s.pause-s.ward}
 const timed=d=>Number.isInteger(d.a)&&Number.isInteger(d.z);
 function presence(d){return(d.z-d.a+1440)%1440} // odhod pred prihodom = naslednji dan
-function over(d,s){return timed(d)?presence(d)-s.shift:d.n}
+function over(d,s){return timed(d)?presence(d)+s.ward-s.shift:d.n} // garderoba je del prisotnosti, mins() pa je ne šteje kot dejansko delo
 function mins(d,s){return base(s)+s.pause-regular(d,s)+over(d,s)-d.o-d.b}
 function regular(d,s){return Number.isInteger(d.r)?d.r:s.pause} // brez vnosa velja pavza iz nastavitev
 function rateOf(d,s){const m=mins(d,s);return d.p===null||m<=0?null:d.p*60/m}
@@ -249,18 +258,25 @@ function readForm(){
   if(reg!==db.settings.pause)d.r=reg;
   const a=tval('tin'),z=tval('tout');
   if(a===null&&z===null&&isNaN(d.n))return{e:'Pri urah vpiši cele ure in minute od 0 do 59.',at:'ovh'};
+  if(Number.isNaN(a)||Number.isNaN(z))return{e:(Number.isNaN(a)?'Prihod':'Odhod')+' vpiši kot uro, npr. 545 ali 5:45.',at:Number.isNaN(a)?'tin':'tout'};
   {if((a===null)!==(z===null))return{e:a===null?'Vpiši še prihod.':'Vpiši še odhod.',at:a===null?'tin':'tout'};
     if(a!==null){if(a===z)return{e:'Prihod in odhod ne smeta biti enaka.',at:'tout'};d.a=a;d.z=z;d.n=over(d,db.settings)}}
   if(d.p===null&&!d.n&&!timed(d))return{e:'Vpiši premike. Prazni lahko ostanejo le, če vpišeš ure.',at:'moves',quiet:true};
   if(d.p!==null&&mins(d,db.settings)<=0)return{e:'Odbitki so daljši od delovnega časa. Preveri minute in ure.',at:'trans'};
   return{d};
 }
-function tval(id){const m=$(id).value.match(/^(\d\d):(\d\d)/);return m?+m[1]*60+ +m[2]:null}
+const SHIFTS=[['05:45','13:50'],['13:40','21:35']]; // urnika za hitri vnos
+function tval(id){ // 545, 0545, 5:45 in 5.45 so 5:45; samo 6 je 6:00; prazno je null, napačno NaN
+  const t=$(id).value.trim();if(!t)return null;
+  const m=t.match(/^(\d{1,2})[:.,]?(\d{2})$/)||t.match(/^(\d{1,2})()$/);if(!m)return NaN;
+  const h=+m[1],n=+m[2];return n<60&&(h<24||h===24&&!n)?(h%24)*60+n:NaN;
+}
+const goodTimes=(a,z)=>Number.isInteger(a)&&Number.isInteger(z)&&a!==z;
 function setMode(m){mode=m;$('mt').setAttribute('aria-pressed',m==='t');$('mh').setAttribute('aria-pressed',m==='h');$('boxt').hidden=m!=='t';$('boxh').hidden=m!=='h'}
 let auto=false; // plus/minus je izračunan iz prihoda in odhoda
 function syncTimes(){ // velja zadnji vnos: časa izpolnita plus/minus
   const a=tval('tin'),z=tval('tout');
-  if(a!==null&&z!==null&&a!==z){writeTime('ov',over({a,z},db.settings));auto=true}
+  if(goodTimes(a,z)){writeTime('ov',over({a,z},db.settings));auto=true}
   else if(auto){writeTime('ov',0,true);auto=false}
 }
 function manualHours(){$('tin').value='';$('tout').value='';auto=false} // ročni plus/minus zamenja časa
@@ -271,10 +287,12 @@ function preview(){
   $('rate').textContent=d?f1(rateOf(d,db.settings)):'–';
   $('hours').textContent=d&&d.p!==null?hm(mins(d,db.settings))+' dejanskega dela':'';
   const a=tval('tin'),z=tval('tout'),x={a,z};
-  const both=a!==null&&z!==null&&a!==z,h=readTime('ov');
+  const both=goodTimes(a,z),h=readTime('ov');
+  for(const[i,v]of[['tin',a],['tout',z]]){const w=Number.isInteger(v)?t5(v):'';if($(i+'p').value!==w)$(i+'p').value=w}
+  [...$('quick').children].forEach((b,i)=>b.setAttribute('aria-pressed',both&&t5(a)===SHIFTS[i][0]&&t5(z)===SHIFTS[i][1]));
   $('tsum').textContent=mode==='h'?(both?'Izračunano iz prihoda '+hm(a)+' in odhoda '+hm(z)+'.':''):
     !both?(h?'Brez časov velja vneseno plus ali minus: '+sign(h)+'.':'Brez vnosa velja običajen delavnik '+hm(db.settings.shift)+'.'):
-    'Prisotnost '+hm(presence(x))+(z<a?' (odhod naslednji dan)':'')+', stanje ur '+sign(over(x,db.settings))+'.';
+    'Prisotnost '+hm(presence(x))+(db.settings.ward?' + '+hm(db.settings.ward)+' garderobe = '+hm(presence(x)+db.settings.ward):'')+(z<a?' (odhod naslednji dan)':'')+', stanje ur '+sign(over(x,db.settings))+'.';
 }
 function showDay(k){
   cur=k;dirty=false;const d=db.days[k],t=today(),x=toDate(k);
@@ -345,7 +363,15 @@ $('more').onclick=()=>openExtra($('extra').hidden);
 $('ovs').onclick=()=>{setSign('ov',!+$('ovs').dataset.neg);manualHours();dirty=true;$('err').textContent='';preview()};
 for(const m of['h','t'])$('m'+m).onclick=()=>{setMode(m);dirty=true;$('err').textContent='';preview()};
 $('sbs').onclick=()=>setSign('sb',!+$('sbs').dataset.neg);
-$('form').oninput=e=>{const id=e.target.id;if(id==='tin'||id==='tout')syncTimes();else if(id==='ovh'||id==='ovm')manualHours();dirty=true;$('err').textContent='';preview()};
+for(const[a,z]of SHIFTS){const b=el('button','',a.replace(/^0/,'')+'–'+z);b.type='button';
+  b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview()};$('quick').append(b)}
+for(const i of['tin','tout']){
+  $(i).onchange=()=>{const v=tval(i);if(Number.isInteger(v))$(i).value=t5(v);syncTimes();preview()};
+  $(i+'p').onclick=e=>{try{e.target.showPicker()}catch{}};
+}
+$('form').oninput=e=>{const id=e.target.id;
+  if(id==='tinp'||id==='toutp'){$(id.slice(0,-1)).value=e.target.value;syncTimes()}
+  else if(id==='tin'||id==='tout'){if(/^\d{4}$/.test(e.target.value))e.target.value=e.target.value.slice(0,2)+':'+e.target.value.slice(2);syncTimes()}else if(id==='ovh'||id==='ovm')manualHours();dirty=true;$('err').textContent='';preview()};
 $('sform').oninput=()=>$('serr').textContent='';
 $('form').onsubmit=e=>{e.preventDefault();
   const r=readForm();
