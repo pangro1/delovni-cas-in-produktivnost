@@ -186,7 +186,7 @@ function shiftDay(k,n){const d=toDate(k);d.setDate(d.getDate()+n);return iso(d)}
 const DAYS=['nedelja','ponedeljek','torek','sreda','četrtek','petek','sobota'],
  MON=['januar','februar','marec','april','maj','junij','julij','avgust','september','oktober','november','december'];
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-const f1=x=>x===null?'–':x.toFixed(1).replace('.',',');
+const f1=x=>x===null?'–':x.toFixed(2).replace('.',',');
 function hm(m){const a=Math.abs(m);return(m<0?'−':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')}
 const dshort=k=>{const d=toDate(k);return cap(DAYS[d.getDay()])+', '+d.getDate()+'. '+(d.getMonth()+1)+'.'};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
