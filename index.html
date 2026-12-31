@@ -56,7 +56,8 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .seg button{padding:0 6px;font-size:15px;color:var(--soft)}
 .seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
 .seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:650}
-.quick{margin-bottom:12px}
+#boxt{position:relative}
+.quick{position:absolute;left:-8px;right:-8px;top:calc(100% + 6px);z-index:1;padding:8px;gap:8px;background:var(--panel);border:2px solid var(--blue);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .quick button{padding:0 4px;white-space:nowrap}
 .quick button[aria-pressed=true]{border:2px solid var(--blue);font-weight:650}
 .clock{position:relative}
@@ -120,7 +121,7 @@ td:last-child{text-align:right;font-weight:650}
       </div>
       <div role="group" aria-labelledby="ovl"><span class="lab" id="ovl">Ure tega dne</span>
         <div class="seg"><button type="button" id="mh" aria-pressed="true">Plus ali minus</button><button type="button" id="mt" aria-pressed="false">Prihod in odhod</button></div>
-        <div id="boxt" hidden><div class="two quick" id="quick" role="group" aria-label="Hitri vnos urnika"></div><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div></div>
+        <div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="two quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
         <p class="soft sum" id="tsum"></p>
         <div class="time" id="boxh"><button type="button" class="sign" id="ovs" data-neg="0">+ nadure</button>
         <input id="ovh" inputmode="numeric" maxlength="2" placeholder="ure" aria-label="Ure" aria-describedby="err"><b>:</b><input id="ovm" inputmode="numeric" maxlength="2" placeholder="min" aria-label="Minute" aria-describedby="err"></div>
@@ -166,7 +167,7 @@ td:last-child{text-align:right;font-weight:650}
     <input type="file" id="file" accept=".json,application/json" hidden aria-label="Datoteka s kopijo">
     <p class="err" id="berr" role="alert"></p>
   </div>
-  <p class="soft" id="ver" style="margin-top:16px;text-align:center">Različica 7 (31. 12. 2026)</p>
+  <p class="soft" id="ver" style="margin-top:16px;text-align:center">Različica 8 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -265,14 +266,14 @@ function readForm(){
   if(d.p!==null&&mins(d,db.settings)<=0)return{e:'Odbitki so daljši od delovnega časa. Preveri minute in ure.',at:'trans'};
   return{d};
 }
-const SHIFTS=[['05:45','13:50'],['13:40','21:35']]; // urnika za hitri vnos
+const SHIFTS=[['05:45','13:40'],['13:40','21:35']]; // urnika za hitri vnos
 function tval(id){ // 545, 0545, 5:45 in 5.45 so 5:45; samo 6 je 6:00; prazno je null, napačno NaN
   const t=$(id).value.trim();if(!t)return null;
   const m=t.match(/^(\d{1,2})[:.,]?(\d{2})$/)||t.match(/^(\d{1,2})()$/);if(!m)return NaN;
   const h=+m[1],n=+m[2];return n<60&&(h<24||h===24&&!n)?(h%24)*60+n:NaN;
 }
 const goodTimes=(a,z)=>Number.isInteger(a)&&Number.isInteger(z)&&a!==z;
-function setMode(m){mode=m;$('mt').setAttribute('aria-pressed',m==='t');$('mh').setAttribute('aria-pressed',m==='h');$('boxt').hidden=m!=='t';$('boxh').hidden=m!=='h'}
+function setMode(m){mode=m;$('quick').hidden=true;$('mt').setAttribute('aria-pressed',m==='t');$('mh').setAttribute('aria-pressed',m==='h');$('boxt').hidden=m!=='t';$('boxh').hidden=m!=='h'}
 let auto=false; // plus/minus je izračunan iz prihoda in odhoda
 function syncTimes(){ // velja zadnji vnos: časa izpolnita plus/minus
   const a=tval('tin'),z=tval('tout');
@@ -363,8 +364,18 @@ $('more').onclick=()=>openExtra($('extra').hidden);
 $('ovs').onclick=()=>{setSign('ov',!+$('ovs').dataset.neg);manualHours();dirty=true;$('err').textContent='';preview()};
 for(const m of['h','t'])$('m'+m).onclick=()=>{setMode(m);dirty=true;$('err').textContent='';preview()};
 $('sbs').onclick=()=>setSign('sb',!+$('sbs').dataset.neg);
+// ponudba terminov je odprta, dokler je v uporabi polje Prihod ali Odhod
+let pressing=false;
+function offer(o){$('quick').hidden=!o}
+const using=()=>['tin','tout'].includes(document.activeElement?.id)||$('quick').contains(document.activeElement);
+const closeSoon=()=>setTimeout(()=>{if(!pressing&&!using())offer(false)},150);
+$('quick').onpointerdown=e=>{pressing=true;e.preventDefault()};
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(pressing){setTimeout(()=>{pressing=false;closeSoon()},300)}});
+$('boxt').addEventListener('focusin',e=>{if(e.target.id==='tin'||e.target.id==='tout')offer(true);else if(!$('quick').contains(e.target))offer(false)});
+$('boxt').addEventListener('focusout',closeSoon);
+$('boxt').addEventListener('keydown',e=>{if(e.key==='Escape')offer(false)});
 for(const[a,z]of SHIFTS){const b=el('button','',a.replace(/^0/,'')+'–'+z);b.type='button';
-  b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview()};$('quick').append(b)}
+  b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview();offer(false);document.activeElement?.blur()};$('quick').append(b)}
 for(const i of['tin','tout']){
   $(i).onchange=()=>{const v=tval(i);if(Number.isInteger(v))$(i).value=t5(v);syncTimes();preview()};
   $(i+'p').onclick=e=>{try{e.target.showPicker()}catch{}};
