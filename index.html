@@ -22,7 +22,16 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--floor);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+html{background:var(--floor)}
+#bg{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;background:center/cover no-repeat}
+#bg::after{content:'';position:absolute;inset:0;background:var(--floor);opacity:.62}
+#bg:not([style])::after{opacity:1}
+#bg.dim{filter:blur(22px);transform:scale(1.15)}
+#whole{position:fixed;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:100%;height:100vh;z-index:-1;background:bottom/contain no-repeat;opacity:.85}
+#dayfull{color:var(--ink)}
+.month h2,#ver{color:var(--ink);background:var(--panel);border-radius:6px;padding:4px 12px;width:fit-content}
+#ver{margin:16px auto 0}
+body{margin:0;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
 h1,h2,p{margin:0}
 h1{font-size:24px;line-height:1.25;font-weight:700}
@@ -52,9 +61,11 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .time{display:flex;align-items:center;gap:8px}
 .time .sign{flex:none;width:112px;padding:0 8px;font-size:15px}
 .time input{text-align:center}
+#ovt{font-size:20px}
 .seg{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
 .seg button{padding:0 6px;font-size:15px;color:var(--soft)}
 .seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+.three{grid-template-columns:repeat(3,1fr);margin:0}.three button+button{margin-left:-1px}.three button:nth-child(2){border-radius:0}
 .seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:650}
 #boxt{position:relative}
 .quick{position:absolute;left:-8px;right:-8px;top:calc(100% + 6px);z-index:1;padding:8px;gap:8px;background:var(--panel);border:2px solid var(--blue);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
@@ -94,6 +105,7 @@ td:last-child{text-align:right;font-weight:650}
 </style>
 </head>
 <body>
+<div id="bg"></div><div id="whole" hidden></div>
 <main>
 <section id="tab-vnos">
   <div class="dayhead">
@@ -124,7 +136,7 @@ td:last-child{text-align:right;font-weight:650}
         <div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="two quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
         <p class="soft sum" id="tsum"></p>
         <div class="time" id="boxh"><button type="button" class="sign" id="ovs" data-neg="0">+ nadure</button>
-        <input id="ovh" inputmode="numeric" maxlength="2" placeholder="ure" aria-label="Ure" aria-describedby="err"><b>:</b><input id="ovm" inputmode="numeric" maxlength="2" placeholder="min" aria-label="Minute" aria-describedby="err"></div>
+        <input id="ovt" inputmode="numeric" maxlength="6" placeholder="hh:mm" aria-label="Ure in minute" aria-describedby="err"></div>
       </div>
     </div>
     <div class="result"><div><div class="big" id="rate">–</div><span class="soft">premikov na uro</span></div>
@@ -167,7 +179,18 @@ td:last-child{text-align:right;font-weight:650}
     <input type="file" id="file" accept=".json,application/json" hidden aria-label="Datoteka s kopijo">
     <p class="err" id="berr" role="alert"></p>
   </div>
-  <p class="soft" id="ver" style="margin-top:16px;text-align:center">Različica 8 (31. 12. 2026)</p>
+  <div class="panel stack">
+    <h2 id="bgl">Ozadje</h2>
+    <div class="seg three" role="group" aria-labelledby="bgl"><button type="button" data-bg="racks">Regali</button><button type="button" data-bg="photo">Moja slika</button><button type="button" data-bg="none">Brez</button></div>
+    <div id="own" class="stack" hidden>
+      <div class="seg" role="group" aria-label="Prikaz slike" style="margin:0"><button type="button" data-fit="whole">Cela slika</button><button type="button" data-fit="fill">Čez cel zaslon</button></div>
+      <button type="button" class="wide" id="newphoto">Zamenjaj sliko</button>
+    </div>
+    <input type="file" id="photo" accept="image/*" hidden aria-label="Slika za ozadje">
+    <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
+    <p class="err" id="bgerr" role="alert"></p>
+  </div>
+  <p class="soft" id="ver">Različica 9 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -250,15 +273,20 @@ function num(id){const s=$(id).value.trim();return s===''?0:/^\d+$/.test(s)?+s:N
 function readTime(p){const h=num(p+'h'),m=num(p+'m');return isNaN(h)||isNaN(m)||m>59?NaN:(h*60+m)*(+$(p+'s')?.dataset.neg?-1:1)||0}
 function setSign(p,neg){const b=$(p+'s');b.dataset.neg=neg?1:0;b.textContent=p==='ov'?(neg?'− koriščenje':'+ nadure'):(neg?'− v minusu':'+ v dobrem')}
 function writeTime(p,m,blank){if($(p+'s'))setSign(p,m<0);const a=Math.abs(m);$(p+'h').value=blank&&!m?'':Math.floor(a/60);$(p+'m').value=blank&&!m?'':String(a%60).padStart(2,'0')}
+// eno polje hh:mm: števke se nizajo od desne, 119 je 01:19, 30 je 00:30
+function readHours(){const v=$('ovt').value.trim();if(!v)return 0;const m=v.match(/^(\d{2}):(\d{2})$/);
+  return m&&+m[2]<60?(+m[1]*60+ +m[2])*(+$('ovs').dataset.neg?-1:1)||0:NaN}
+function writeHours(m,blank){setSign('ov',m<0);$('ovt').value=blank&&!m?'':hm(Math.abs(m)).padStart(5,'0')}
+function shapeHours(){const n=$('ovt').value.replace(/\D/g,'').replace(/^0+/,'').slice(-4);$('ovt').value=n&&n.padStart(4,'0').replace(/^(..)/,'$1:')}
 function readForm(){
-  const pt=$('moves').value.trim(),d={p:pt===''?null:num('moves'),o:num('trans'),b:0,n:readTime('ov')};
+  const pt=$('moves').value.trim(),d={p:pt===''?null:num('moves'),o:num('trans'),b:0,n:readHours()};
   if(Number.isNaN(d.p))return{e:'Premike vpiši kot celo število, npr. 150.',at:'moves'};
   if(isNaN(d.o))return{e:'Ostale transporte vpiši v minutah, npr. 30.',at:'trans'};
   const reg=$('reg').value.trim()===''?db.settings.pause:num('reg');
   if(isNaN(reg))return{e:'Pavzo vpiši v minutah, npr. 20.',at:'reg'};
   if(reg!==db.settings.pause)d.r=reg;
   const a=tval('tin'),z=tval('tout');
-  if(a===null&&z===null&&isNaN(d.n))return{e:'Pri urah vpiši cele ure in minute od 0 do 59.',at:'ovh'};
+  if(a===null&&z===null&&isNaN(d.n))return{e:'Ure vpiši kot hh:mm, minute od 00 do 59.',at:'ovt'};
   if(Number.isNaN(a)||Number.isNaN(z))return{e:(Number.isNaN(a)?'Prihod':'Odhod')+' vpiši kot uro, npr. 545 ali 5:45.',at:Number.isNaN(a)?'tin':'tout'};
   {if((a===null)!==(z===null))return{e:a===null?'Vpiši še prihod.':'Vpiši še odhod.',at:a===null?'tin':'tout'};
     if(a!==null){if(a===z)return{e:'Prihod in odhod ne smeta biti enaka.',at:'tout'};d.a=a;d.z=z;d.n=over(d,db.settings)}}
@@ -277,8 +305,8 @@ function setMode(m){mode=m;$('quick').hidden=true;$('mt').setAttribute('aria-pre
 let auto=false; // plus/minus je izračunan iz prihoda in odhoda
 function syncTimes(){ // velja zadnji vnos: časa izpolnita plus/minus
   const a=tval('tin'),z=tval('tout');
-  if(goodTimes(a,z)){writeTime('ov',over({a,z},db.settings));auto=true}
-  else if(auto){writeTime('ov',0,true);auto=false}
+  if(goodTimes(a,z)){writeHours(over({a,z},db.settings));auto=true}
+  else if(auto){writeHours(0,true);auto=false}
 }
 function manualHours(){$('tin').value='';$('tout').value='';auto=false} // ročni plus/minus zamenja časa
 const sign=n=>(n>0?'+':'')+hm(n), t5=m=>hm(m).padStart(5,'0');
@@ -288,7 +316,7 @@ function preview(){
   $('rate').textContent=d?f1(rateOf(d,db.settings)):'–';
   $('hours').textContent=d&&d.p!==null?hm(mins(d,db.settings))+' dejanskega dela':'';
   const a=tval('tin'),z=tval('tout'),x={a,z};
-  const both=goodTimes(a,z),h=readTime('ov');
+  const both=goodTimes(a,z),h=readHours();
   for(const[i,v]of[['tin',a],['tout',z]]){const w=Number.isInteger(v)?t5(v):'';if($(i+'p').value!==w)$(i+'p').value=w}
   [...$('quick').children].forEach((b,i)=>b.setAttribute('aria-pressed',both&&t5(a)===SHIFTS[i][0]&&t5(z)===SHIFTS[i][1]));
   $('tsum').textContent=mode==='h'?(both?'Izračunano iz prihoda '+hm(a)+' in odhoda '+hm(z)+'.':''):
@@ -301,7 +329,7 @@ function showDay(k){
   $('dayname').textContent=k===t?'Danes':k===shiftDay(t,-1)?'Včeraj':cap(DAYS[x.getDay()]);
   $('dayfull').textContent=(k===t||k===shiftDay(t,-1)?DAYS[x.getDay()]+', ':'')+x.getDate()+'. '+MON[x.getMonth()]+' '+x.getFullYear();
   $('moves').value=d&&d.p!==null?d.p:'';$('trans').value=d&&d.o||'';$('reg').value=d&&d.r!==undefined?d.r:'';$('reg').placeholder=db.settings.pause;
-  const td=!!d&&timed(d);writeTime('ov',d?over(d,db.settings):0,!td);auto=td;
+  const td=!!d&&timed(d);writeHours(d?over(d,db.settings):0,!td);auto=td;
   $('tin').value=td?t5(d.a):'';$('tout').value=td?t5(d.z):'';
   setMode(td?'t':d&&d.n?'h':db.settings.mode);openExtra(mode==='t'||!!d&&!!(d.o||d.n||d.r!==undefined));
   $('del').hidden=!d;$('save').textContent=d?'Shrani spremembe':'Shrani dan';$('err').textContent=blocked?NOSAVE:'';
@@ -382,11 +410,11 @@ for(const i of['tin','tout']){
 }
 $('form').oninput=e=>{const id=e.target.id;
   if(id==='tinp'||id==='toutp'){$(id.slice(0,-1)).value=e.target.value;syncTimes()}
-  else if(id==='tin'||id==='tout'){if(/^\d{4}$/.test(e.target.value))e.target.value=e.target.value.slice(0,2)+':'+e.target.value.slice(2);syncTimes()}else if(id==='ovh'||id==='ovm')manualHours();dirty=true;$('err').textContent='';preview()};
+  else if(id==='tin'||id==='tout'){if(/^\d{4}$/.test(e.target.value))e.target.value=e.target.value.slice(0,2)+':'+e.target.value.slice(2);syncTimes()}else if(id==='ovt'){shapeHours();manualHours()}dirty=true;$('err').textContent='';preview()};
 $('sform').oninput=()=>$('serr').textContent='';
 $('form').onsubmit=e=>{e.preventDefault();
   const r=readForm();
-  if(r.e){$('err').textContent=r.e;if(r.at!=='moves')openExtra(true);if(r.at==='tin'||r.at==='tout')setMode('t');if(r.at==='ovh')setMode('h');$(r.at).focus();return}
+  if(r.e){$('err').textContent=r.e;if(r.at!=='moves')openExtra(true);if(r.at==='tin'||r.at==='tout')setMode('t');if(r.at==='ovt')setMode('h');$(r.at).focus();return}
   if(!store({...db,settings:{...db.settings,mode},days:{...db.days,[cur]:r.d}})){$('err').textContent=NOSAVE;return}
   document.activeElement?.blur();showDay(cur);render();toast('Dan je shranjen.');
   navigator.storage?.persist?.().catch(()=>{});
@@ -425,12 +453,35 @@ $('file').onchange=async e=>{
   if(!store(j)){blocked=was;$('berr').textContent=NOSAVE;return}
   showDay(today());render();toast('Podatki so obnovljeni.');
 };
+/* ozadje je shranjeno ločeno od vnosov */
+const mem={get(k){try{return localStorage.getItem(KEY+k)}catch{return null}},set(k,v){try{localStorage.setItem(KEY+k,v);return true}catch{return false}}};
+function paint(){
+  const pic=mem.get('.photo'),own=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(pic||'');let k=mem.get('.bg')||'racks';if(k==='photo'&&!own)k='racks';
+  const u=k==='photo'?pic:k==='racks'?'regali.svg':'';
+  if(u)$('bg').style.backgroundImage='url("'+u+'")';else $('bg').removeAttribute('style');
+  document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===k));
+  const w=k==='photo'&&mem.get('.fit')==='whole';$('own').hidden=k!=='photo';$('bg').classList.toggle('dim',w);
+  $('whole').hidden=!w;$('whole').style.backgroundImage=w?'url("'+pic+'")':'';
+  document.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fit==='whole')===w));
+  return own;
+}
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{$('bgerr').textContent='';
+  if(b.dataset.bg==='photo'&&!mem.get('.photo')){$('photo').click();return}mem.set('.bg',b.dataset.bg);paint()});
+document.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{mem.set('.fit',b.dataset.fit);paint()});
+$('newphoto').onclick=()=>$('photo').click();
+$('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(u);$('bgerr').textContent='Te datoteke ni mogoče odpreti kot sliko. Izberi drugo.'};
+  im.onload=()=>{const q=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=el('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*q));c.height=Math.max(1,Math.round(im.naturalHeight*q));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    if(mem.set('.photo',c.toDataURL('image/jpeg',.75))){mem.set('.bg','photo');mem.set('.fit',im.naturalWidth>im.naturalHeight?'whole':'fill');paint();toast('Ozadje je zamenjano.')}else $('bgerr').textContent='Slika je prevelika za shranjevanje. Izberi manjšo.'};
+  im.src=u};
 addEventListener('storage',e=>{if(e.key===KEY){load();if(!dirty)showDay(cur);render()}});
 let seen=today();
 document.addEventListener('visibilitychange',()=>{const t=today();if(!document.hidden&&t!==seen){if(!dirty&&cur===seen)showDay(t);seen=t;render()}});
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 
-load();
+load();paint();
 const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let hint=null;try{hint=localStorage.getItem(KEY+'.hint')}catch{}
 $('install').hidden=alone||!!hint||!matchMedia('(pointer:coarse)').matches;
