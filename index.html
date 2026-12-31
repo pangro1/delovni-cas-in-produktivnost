@@ -69,12 +69,22 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .three{grid-template-columns:repeat(3,1fr);margin:0}.three button+button{margin-left:-1px}.three button:nth-child(2){border-radius:0}
 .seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:650}
 #boxt{position:relative}
+#boxes{display:flow-root;position:relative}
+.slide{position:relative}
+.slide::before{content:'';position:absolute;inset:0 50% 0 0;background:var(--blue);border-radius:6px 0 0 6px}
+.slide.t::before{transform:translateX(100%);border-radius:0 6px 6px 0}
+.panel #mseg button{position:relative;background:transparent}
+.old{position:absolute;top:0;left:0;right:0;pointer-events:none}
 .quick{position:absolute;left:0;width:calc(50% - 6px);min-width:150px;top:calc(100% + 6px);z-index:1;background:var(--panel);border:2px solid var(--blue);border-radius:8px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .quick.right{left:auto;right:0}
+.quick.going{pointer-events:none;perspective:600px}
 @media(prefers-reduced-motion:no-preference){
+.slide::before{transition:transform .38s cubic-bezier(.3,.7,.3,1),border-radius .38s}
+.slide button{transition:color .25s,border-color .25s}
 .quick{animation:show .2s ease-out;perspective:600px}
 .quick button{transform-origin:top;animation:fold .5s cubic-bezier(.3,.7,.3,1) both}
 .quick button+button{animation-delay:.38s}
+.quick.going,.quick.going button{animation:none}
 @keyframes show{from{opacity:0}}
 @keyframes fold{from{height:0;min-height:0;opacity:0;transform:rotateX(-85deg)}55%{opacity:1}to{height:52px;min-height:52px;transform:none}}
 }
@@ -149,11 +159,11 @@ td:last-child{text-align:right;font-weight:650}
         <div><label for="reg">Pavza (min)</label><input id="reg" inputmode="numeric" maxlength="3" aria-describedby="err"></div>
       </div>
       <div role="group" aria-labelledby="ovl"><span class="lab" id="ovl">Ure tega dne</span>
-        <div class="seg"><button type="button" id="mh" aria-pressed="true">Plus ali minus</button><button type="button" id="mt" aria-pressed="false">Prihod in odhod</button></div>
-        <div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
+        <div class="seg slide" id="mseg"><button type="button" id="mh" aria-pressed="true">Plus ali minus</button><button type="button" id="mt" aria-pressed="false">Prihod in odhod</button></div>
+        <div id="boxes"><div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
         <p class="soft sum" id="tsum"></p>
         <div class="time" id="boxh"><button type="button" class="sign" id="ovs" data-neg="0">+ nadure</button>
-        <input id="ovt" inputmode="numeric" maxlength="6" placeholder="hh:mm" aria-label="Ure in minute" aria-describedby="err"></div>
+        <input id="ovt" inputmode="numeric" maxlength="6" placeholder="hh:mm" aria-label="Ure in minute" aria-describedby="err"></div></div>
       </div>
     </div>
     <div class="result"><div><div class="big" id="rate">–</div><span class="soft" id="ratel">premikov na uro</span></div>
@@ -207,7 +217,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 13 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 17 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -326,7 +336,7 @@ function tval(id){ // 545, 0545, 5:45 in 5.45 so 5:45; samo 6 je 6:00; prazno je
   const h=+m[1],n=+m[2];return n<60&&(h<24||h===24&&!n)?(h%24)*60+n:NaN;
 }
 const goodTimes=(a,z)=>Number.isInteger(a)&&Number.isInteger(z)&&a!==z;
-function setMode(m){mode=m;$('quick').hidden=true;$('mt').setAttribute('aria-pressed',m==='t');$('mh').setAttribute('aria-pressed',m==='h');$('boxt').hidden=m!=='t';$('boxh').hidden=m!=='h'}
+function setMode(m){mode=m;$('mseg').classList.toggle('t',m==='t');$('quick').hidden=true;$('mt').setAttribute('aria-pressed',m==='t');$('mh').setAttribute('aria-pressed',m==='h');$('boxt').hidden=m!=='t';$('boxh').hidden=m!=='h'}
 let auto=false; // plus/minus je izračunan iz prihoda in odhoda
 function syncTimes(){ // velja zadnji vnos: časa izpolnita plus/minus
   const a=tval('tin'),z=tval('tout');
@@ -335,7 +345,22 @@ function syncTimes(){ // velja zadnji vnos: časa izpolnita plus/minus
 }
 function manualHours(){$('tin').value='';$('tout').value='';auto=false} // ročni plus/minus zamenja časa
 const sign=n=>(n>0?'+':'')+hm(n), t5=m=>hm(m).padStart(5,'0');
-function openExtra(o){$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Skrij dodatke':'Dodaj transporte, ure, pavzo'}
+let folding=[];
+// dodatki se razgrnejo in zložijo kot harmonika; obrat sredi giba nadaljuje od trenutne višine
+function foldExtra(o){
+  const x=$('extra');
+  if(!x.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return openExtra(o);
+  if(!o&&x.contains(document.activeElement))document.activeElement.blur();
+  const now=x.hidden?{height:'0px',marginTop:'0px',opacity:0}:(c=>({height:c.height,marginTop:c.marginTop,opacity:c.opacity}))(getComputedStyle(x));
+  openExtra(true);
+  const c=getComputedStyle(x),full={height:c.height,marginTop:c.marginTop,opacity:1},none={height:'0px',marginTop:'0px',opacity:0};
+  const t={duration:o?520:400,easing:'cubic-bezier(.3,.7,.3,1)'},clip={clipPath:'inset(0 -6px)'};
+  const main=x.animate([{...now,...clip},{...(o?full:none),...clip}],{...t,fill:o?'none':'forwards'});
+  folding=[main];
+  if(o)[...x.children].forEach((e,i)=>folding.push(e.animate([{opacity:0,transform:'translateY(-18px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*140,easing:t.easing,fill:'backwards'})));
+  else{$('more').setAttribute('aria-expanded',false);$('more').textContent='Dodaj transporte, ure, pavzo';main.onfinish=()=>openExtra(false)}
+}
+function openExtra(o){folding.forEach(a=>a.cancel());folding=[];$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Skrij dodatke':'Dodaj transporte, ure, pavzo'}
 function preview(){
   const r=readForm(),d=r.d;
   // brez vnosa pokaže bled zadnji rezultat pred tem dnem
@@ -417,23 +442,59 @@ $('prev').onclick=()=>go(shiftDay(cur,-1))&&render();
 $('next').onclick=()=>go(shiftDay(cur,1))&&render();
 $('date').onchange=e=>{if(!e.target.value){e.target.value=cur;return}go(e.target.value)&&render()};
 $('date').onclick=e=>{try{e.target.showPicker()}catch{}};
-$('more').onclick=()=>openExtra($('extra').hidden);
+$('more').onclick=()=>foldExtra($('more').getAttribute('aria-expanded')!=='true');
 $('ovs').onclick=()=>{setSign('ov',!+$('ovs').dataset.neg);manualHours();dirty=true;$('err').textContent='';preview()};
-for(const m of['h','t'])$('m'+m).onclick=()=>{setMode(m);dirty=true;$('err').textContent='';preview()};
+// preklop načina: stara vsebina odplava in zbledi, nova pridrsa, višina se mehko prilagodi
+let gliding=[];
+function glide(m,change){
+  const box=$('boxes');gliding.forEach(a=>a.cancel());gliding=[];box.querySelectorAll('.old').forEach(e=>e.remove());
+  if(m===mode||!box.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return change();
+  $('quick').hidden=true;box.querySelectorAll('.going').forEach(e=>e.remove());
+  const h=box.offsetHeight,old=document.createElement('div'),now=[...box.children],d=m==='t'?28:-28;
+  old.className='old';old.inert=true;old.setAttribute('aria-hidden','true');
+  now.forEach(e=>old.append(e.cloneNode(true)));
+  change();
+  old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));box.append(old);
+  const o={duration:380,easing:'cubic-bezier(.3,.7,.3,1)'},to=box.offsetHeight;
+  gliding=[box.animate([{height:h+'px',clipPath:'inset(0 -6px)'},{height:to+'px',clipPath:'inset(0 -6px)'}],o),
+    old.animate([{opacity:1,transform:'none'},{opacity:0,offset:.6},{opacity:0,transform:`translateX(${-d}px)`}],{...o,fill:'forwards'}),
+    ...now.map(e=>e.animate([{opacity:0,transform:`translateX(${d}px)`},{opacity:0,offset:.2},{opacity:1,transform:'none'}],o))];
+  gliding[1].onfinish=()=>old.remove();
+}
+for(const m of['h','t'])$('m'+m).onclick=()=>glide(m,()=>{setMode(m);dirty=true;$('err').textContent='';preview()});
 $('sbs').onclick=()=>setSign('sb',!+$('sbs').dataset.neg);
 // ponudba terminov je odprta, dokler je v uporabi polje Prihod ali Odhod
 let pressing=false;
-function offer(o){const was=!$('quick').hidden;$('quick').hidden=!o;if(o&&!was)for(const t of[0,450])setTimeout(reveal,t)} // drugič, ko je tipkovnica že odprta
+// zapiranje: ponudba je takoj zaprta, njena slika pa se zloži nazaj navzgor (drugi termin, nato prvi)
+function foldOffer(){
+  const q=$('quick');document.querySelectorAll('.going').forEach(e=>e.remove());
+  if(!q.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=q.cloneNode(true),h=[...q.children].map(b=>b.offsetHeight);c.removeAttribute('id');c.classList.add('going');c.inert=true;c.setAttribute('aria-hidden','true');
+  q.after(c);const n=c.children.length;
+  [...c.children].forEach((b,i)=>b.animate([{height:h[i]+'px',minHeight:0,opacity:1,transform:'none'},{opacity:1,offset:.45},{height:0,minHeight:0,opacity:0,transform:'rotateX(-85deg)'}],{duration:300,delay:(n-1-i)*170,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}));
+  c.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:300+(n-1)*170,fill:'forwards'}).onfinish=()=>c.remove();
+}
+function offer(o){const was=!$('quick').hidden;if(was&&!o)foldOffer();else if(o)document.querySelectorAll('.going').forEach(e=>e.remove());$('quick').hidden=!o;if(o&&!was)for(const t of[0,450])setTimeout(reveal,t)} // drugič, ko je tipkovnica že odprta
 function reveal(){ // ponudba ne sme biti pod spodnjim menijem ali tipkovnico
   if($('quick').hidden)return;
   const v=window.visualViewport,h=v?v.offsetTop+v.height:innerHeight,by=$('quick').getBoundingClientRect().top+110+76-h;
   if(by>0)scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 const using=()=>['tin','tout'].includes(document.activeElement?.id)||$('quick').contains(document.activeElement);
-const closeSoon=()=>setTimeout(()=>{if(!pressing&&!using())offer(false)},150);
+const closeSoon=()=>setTimeout(()=>{if(!pressing&&!using()){offer(false);lockTimes(true)}},150);
+// prvi tap odpre samo ponudbo, drugi v isto polje tipkovnico; potem do odhoda iz obeh polj velja tipkanje
+let armed=false;
+function lockTimes(o){$('tin').readOnly=$('tout').readOnly=o;armed=false}
+function typeTime(i,again){lockTimes(false);offer(false);if(again){i.blur();i.focus()}setTimeout(()=>i.select())} // nov fokus odpre tipkovnico na iPhonu
+for(const i of[$('tin'),$('tout')]){
+  i.addEventListener('click',()=>{if(!i.readOnly)return;if(armed===i)typeTime(i,true);else armed=i});
+  i.addEventListener('keydown',e=>{if(i.readOnly&&(e.key.length===1&&!e.ctrlKey&&!e.metaKey||e.key==='Backspace'))typeTimeNow(i)}); // prava tipkovnica
+}
+function typeTimeNow(i){lockTimes(false);offer(false);i.select()}
+lockTimes(true);
 $('quick').onpointerdown=e=>{pressing=true;e.preventDefault()};
 for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(pressing){setTimeout(()=>{pressing=false;closeSoon()},300)}});
-$('boxt').addEventListener('focusin',e=>{if(e.target.id==='tin'||e.target.id==='tout'){$('quick').classList.toggle('right',e.target.id==='tout');offer(true)}else if(!$('quick').contains(e.target))offer(false)});
+$('boxt').addEventListener('focusin',e=>{if(e.target.id==='tin'||e.target.id==='tout'){$('quick').classList.toggle('right',e.target.id==='tout');armed=false;offer(e.target.readOnly)}else if(!$('quick').contains(e.target))offer(false)});
 $('boxt').addEventListener('focusout',closeSoon);
 $('boxt').addEventListener('keydown',e=>{if(e.key==='Escape')offer(false)});
 for(const[a,z]of SHIFTS){const b=el('button','',a+'–'+z);b.type='button';
