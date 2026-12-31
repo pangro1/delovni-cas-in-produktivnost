@@ -16,9 +16,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{color-scheme:light dark;--see:82%;
---floor:#e9edf2;--panel:#fff;--ink:#17212d;--soft:#43505d;--line:#cbd3dc;--blue:#1b4f9c;--on-blue:#fff;--bar:#6f93c6;--beam:#d9560b;--beam-text:#a83f04;--bad:#b3261e;--field:#fff;--green:#cdeccf;--green-line:#8cc896;--on-green:#143a1e}
+--floor:#e9edf2;--panel:#fff;--ink:#17212d;--soft:#43505d;--line:#cbd3dc;--blue:#1b4f9c;--on-blue:#fff;--bar:#6f93c6;--beam:#d9560b;--beam-text:#a83f04;--bad:#b3261e;--field:#fff;--green:#65c466;--on-green:#0b2410;--nav:84px}
 @media(prefers-color-scheme:dark){:root{
---see:70%;--floor:#121a24;--panel:#1b2632;--ink:#eef2f6;--soft:#bac6d2;--line:#384757;--blue:#8db6f2;--on-blue:#0e1a2a;--bar:#54799f;--beam:#ff8a45;--beam-text:#ff9d63;--bad:#ff9a92;--field:#121a24;--green:#a9dcb0;--green-line:#a9dcb0;--on-green:#10271a}}
+--see:70%;--floor:#121a24;--panel:#1b2632;--ink:#eef2f6;--soft:#bac6d2;--line:#384757;--blue:#8db6f2;--on-blue:#0e1a2a;--bar:#54799f;--beam:#ff8a45;--beam-text:#ff9d63;--bad:#ff9a92;--field:#121a24;--green:#65c466;--on-green:#0b2410}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -27,13 +27,13 @@ html{background:var(--floor)}
 #bg::after{content:'';position:absolute;inset:0;background:var(--floor);opacity:.62}
 #bg:not([style])::after{opacity:1}
 #bg.dim{filter:blur(22px);transform:scale(1.15)}
-#whole{position:fixed;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:100%;height:min(calc(100vw*var(--ratio,1)),calc(100vh - 64px));z-index:-1;background:bottom/contain no-repeat;opacity:.9;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+#whole{position:fixed;left:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));width:100%;height:min(calc(100vw*var(--ratio,1)),calc(100vh - var(--nav)));z-index:-1;background:bottom/contain no-repeat;opacity:.9;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
 #fade{position:fixed;left:0;top:0;width:100%;height:calc(env(safe-area-inset-top) + 110px);z-index:-1;background:linear-gradient(var(--floor) env(safe-area-inset-top),transparent)}
 #dayfull{color:var(--ink)}
 .month h2,#ver{color:var(--ink);background:var(--panel);border-radius:6px;padding:4px 12px;width:fit-content}
 #ver{margin:16px auto 0}
 body{margin:0;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-main{overflow-x:clip;touch-action:pan-y;max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
+main{overflow-x:clip;touch-action:pan-y;max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
 h1,h2,p{margin:0}
 h1{font-size:24px;line-height:1.25;font-weight:700}
 h2{font-size:17px;font-weight:650}
@@ -46,7 +46,7 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 :focus-visible{outline:3px solid var(--beam);outline-offset:2px}
 .main{background:var(--blue);color:var(--on-blue);border-color:var(--blue);font-weight:650;font-size:18px;width:100%;min-height:56px}
 .wide{width:100%}
-.panel #more{background:var(--green);border-color:var(--green-line);color:var(--on-green)}
+.panel #more{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:600}
 .danger{color:var(--bad)}
 .panel{background:var(--panel);border-radius:8px;padding:16px;margin-top:12px}
 .soft{color:var(--soft);font-size:15px}
@@ -125,10 +125,12 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .month h2{margin-top:22px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
 nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav button{border:0;border-radius:0;background:none;padding:0 2px;min-height:60px;font-size:15px;color:var(--soft);border-top:4px solid transparent}
+nav button{border:0;border-radius:0;background:none;padding:0 1px 3px;height:calc(var(--nav) - 1px);font-size:clamp(14px,4.2vw,17px);line-height:1.3;color:var(--soft);border-top:4px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page] svg{color:var(--beam)}
 nav button[aria-current=page]{color:var(--ink);font-weight:650;border-top-color:var(--beam)}
 nav button:focus-visible{outline-offset:-3px}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:488px;margin:0 auto;background:var(--ink);color:var(--floor);border-radius:6px;padding:12px 16px;z-index:3}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 12px + env(safe-area-inset-bottom));max-width:488px;margin:0 auto;background:var(--ink);color:var(--floor);border-radius:6px;padding:12px 16px;z-index:3}
 #toast:empty{display:none}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 td{padding:7px 0;border-top:1px solid var(--line)}
@@ -224,11 +226,11 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 19 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 20 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
-<button type="button" data-tab="vnos">Vnos</button><button type="button" data-tab="dnevi">Dnevi</button><button type="button" data-tab="meseci">Meseci</button><button type="button" data-tab="nastavitve">Nastavitve</button>
+<button type="button" data-tab="vnos">Vnos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 3.6a1.9 1.9 0 0 1 2.7 2.7L13 14.4l-3.6.9.9-3.6z"/></svg></button><button type="button" data-tab="dnevi">Dnevi<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01"/></svg></button><button type="button" data-tab="meseci">Meseci<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17M6.5 17v-4M12 17V8.5M17.5 17V4"/></svg></button><button type="button" data-tab="nastavitve">Nastavitve<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/></svg></button>
 </div></nav>
 <div id="toast" role="status"></div>
 <script>
@@ -495,7 +497,7 @@ function foldOffer(){
 function offer(o){const was=!$('quick').hidden;if(was&&!o)foldOffer();else if(o)document.querySelectorAll('.going').forEach(e=>e.remove());$('quick').hidden=!o;if(o&&!was)for(const t of[0,450])setTimeout(reveal,t)} // drugič, ko je tipkovnica že odprta
 function reveal(){ // ponudba ne sme biti pod spodnjim menijem ali tipkovnico
   if($('quick').hidden)return;
-  const v=window.visualViewport,h=v?v.offsetTop+v.height:innerHeight,by=$('quick').getBoundingClientRect().top+110+76-h;
+  const v=window.visualViewport,h=v?v.offsetTop+v.height:innerHeight,by=$('quick').getBoundingClientRect().top+110+12+document.querySelector('nav').offsetHeight-h;
   if(by>0)scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 const using=()=>['tin','tout'].includes(document.activeElement?.id)||$('quick').contains(document.activeElement);
