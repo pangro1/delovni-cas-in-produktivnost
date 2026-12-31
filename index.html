@@ -184,7 +184,7 @@ td:last-child{text-align:right;font-weight:650}
   </div>
   <div class="panel stack">
     <h2 id="bgl">Ozadje</h2>
-    <div class="seg three" role="group" aria-labelledby="bgl"><button type="button" data-bg="racks">Regali</button><button type="button" data-bg="photo">Moja slika</button><button type="button" data-bg="none">Brez</button></div>
+    <div class="seg three" role="group" aria-labelledby="bgl"><button type="button" data-bg="racks">Skladišče</button><button type="button" data-bg="photo">Moja slika</button><button type="button" data-bg="none">Brez</button></div>
     <div id="own" class="stack" hidden>
       <div class="seg" role="group" aria-label="Prikaz slike" style="margin:0"><button type="button" data-fit="whole">Cela slika</button><button type="button" data-fit="fill">Čez cel zaslon</button></div>
       <button type="button" class="wide" id="newphoto">Zamenjaj sliko</button>
@@ -193,7 +193,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 10 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 11 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -276,11 +276,19 @@ function num(id){const s=$(id).value.trim();return s===''?0:/^\d+$/.test(s)?+s:N
 function readTime(p){const h=num(p+'h'),m=num(p+'m');return isNaN(h)||isNaN(m)||m>59?NaN:(h*60+m)*(+$(p+'s')?.dataset.neg?-1:1)||0}
 function setSign(p,neg){const b=$(p+'s');b.dataset.neg=neg?1:0;b.textContent=p==='ov'?(neg?'− koriščenje':'+ nadure'):(neg?'− v minusu':'+ v dobrem')}
 function writeTime(p,m,blank){if($(p+'s'))setSign(p,m<0);const a=Math.abs(m);$(p+'h').value=blank&&!m?'':Math.floor(a/60);$(p+'m').value=blank&&!m?'':String(a%60).padStart(2,'0')}
-// eno polje hh:mm: števke se nizajo od desne, 119 je 01:19, 30 je 00:30
-function readHours(){const v=$('ovt').value.trim();if(!v)return 0;const m=v.match(/^(\d{2}):(\d{2})$/);
-  return m&&+m[2]<60?(+m[1]*60+ +m[2])*(+$('ovs').dataset.neg?-1:1)||0:NaN}
-function writeHours(m,blank){setSign('ov',m<0);$('ovt').value=blank&&!m?'':hm(Math.abs(m)).padStart(5,'0')}
-function shapeHours(){const n=$('ovt').value.replace(/\D/g,'').replace(/^0+/,'').slice(-4);$('ovt').value=n&&n.padStart(4,'0').replace(/^(..)/,'$1:')}
+// eno polje hh:mm: 1 pokaže 1:, nato 30 da 01:30; štiri števke so dvomestne ure, 1230 je 12:30
+let raw='',shown='';
+function readHours(){const v=$('ovt').value.trim();if(!v)return 0;const m=v.match(/^(\d{1,2}):(\d{2})?$/),n=m?+(m[2]||0):60;
+  return n<60?(+m[1]*60+n)*(+$('ovs').dataset.neg?-1:1)||0:NaN}
+function putHours(r){raw=r;const n=r.length;shown=!n?'':n===1?r+':':n===2?r[0]+':'+r[1]:n===3?'0'+r[0]+':'+r.slice(1):r.slice(0,2)+':'+r.slice(2);$('ovt').value=shown}
+function writeHours(m,blank){setSign('ov',m<0);const a=Math.abs(m);putHours(blank&&!m?'':Math.floor(a/60)+String(a%60).padStart(2,'0'))}
+function shapeHours(e){
+  const now=$('ovt').value,d=now.replace(/\D/g,''),old=shown.replace(/\D/g,'');
+  if(!d)putHours('');
+  else if(e.inputType?.startsWith('delete'))putHours(raw.slice(0,-1)); // brisanje z desne
+  else if(old&&d.startsWith(old))putHours((raw+d.slice(old.length)).slice(0,4));
+  else putHours(d.slice(0,4));
+}
 function readForm(){
   const pt=$('moves').value.trim(),d={p:pt===''?null:num('moves'),o:num('trans'),b:0,n:readHours()};
   if(Number.isNaN(d.p))return{e:'Premike vpiši kot celo število, npr. 150.',at:'moves'};
@@ -289,7 +297,7 @@ function readForm(){
   if(isNaN(reg))return{e:'Pavzo vpiši v minutah, npr. 20.',at:'reg'};
   if(reg!==db.settings.pause)d.r=reg;
   const a=tval('tin'),z=tval('tout');
-  if(a===null&&z===null&&isNaN(d.n))return{e:'Ure vpiši kot hh:mm, minute od 00 do 59.',at:'ovt'};
+  if(a===null&&z===null&&isNaN(d.n))return{e:'Vpiši ure in obe števki minut, npr. 1:30. Minute so od 00 do 59.',at:'ovt'};
   if(Number.isNaN(a)||Number.isNaN(z))return{e:(Number.isNaN(a)?'Prihod':'Odhod')+' vpiši kot uro, npr. 545 ali 5:45.',at:Number.isNaN(a)?'tin':'tout'};
   {if((a===null)!==(z===null))return{e:a===null?'Vpiši še prihod.':'Vpiši še odhod.',at:a===null?'tin':'tout'};
     if(a!==null){if(a===z)return{e:'Prihod in odhod ne smeta biti enaka.',at:'tout'};d.a=a;d.z=z;d.n=over(d,db.settings)}}
@@ -407,13 +415,15 @@ $('boxt').addEventListener('focusout',closeSoon);
 $('boxt').addEventListener('keydown',e=>{if(e.key==='Escape')offer(false)});
 for(const[a,z]of SHIFTS){const b=el('button','',a+'–'+z);b.type='button';
   b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview();offer(false);document.activeElement?.blur()};$('quick').append(b)}
+$('ovt').onfocus=()=>setTimeout(()=>$('ovt').select()); // nova številka zamenja staro
+$('ovt').onchange=()=>{if(raw.length===1)putHours(raw+'00');preview()}; // samo 8 je 08:00
 for(const i of['tin','tout']){
   $(i).onchange=()=>{const v=tval(i);if(Number.isInteger(v))$(i).value=t5(v);syncTimes();preview()};
   $(i+'p').onclick=e=>{try{e.target.showPicker()}catch{}};
 }
 $('form').oninput=e=>{const id=e.target.id;
   if(id==='tinp'||id==='toutp'){$(id.slice(0,-1)).value=e.target.value;syncTimes()}
-  else if(id==='tin'||id==='tout'){if(/^\d{4}$/.test(e.target.value))e.target.value=e.target.value.slice(0,2)+':'+e.target.value.slice(2);syncTimes()}else if(id==='ovt'){shapeHours();manualHours()}dirty=true;$('err').textContent='';preview()};
+  else if(id==='tin'||id==='tout'){if(/^\d{4}$/.test(e.target.value))e.target.value=e.target.value.slice(0,2)+':'+e.target.value.slice(2);syncTimes()}else if(id==='ovt'){shapeHours(e);manualHours()}dirty=true;$('err').textContent='';preview()};
 $('sform').oninput=()=>$('serr').textContent='';
 $('form').onsubmit=e=>{e.preventDefault();
   const r=readForm();
@@ -460,17 +470,17 @@ $('file').onchange=async e=>{
 const mem={get(k){try{return localStorage.getItem(KEY+k)}catch{return null}},set(k,v){try{localStorage.setItem(KEY+k,v);return true}catch{return false}}};
 function paint(){
   const pic=mem.get('.photo'),own=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(pic||'');let k=mem.get('.bg')||'racks';if(k==='photo'&&!own)k='racks';
-  const u=k==='photo'?pic:k==='racks'?'regali.svg':'';
+  const u=k==='photo'?pic:k==='racks'?'ozadje.jpg':'';
   if(u)$('bg').style.backgroundImage='url("'+u+'")';else $('bg').removeAttribute('style');
   document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===k));
-  const w=k==='racks'||k==='photo'&&mem.get('.fit')==='whole';$('own').hidden=k!=='photo';$('bg').classList.toggle('dim',w);
+  const w=k==='photo'?mem.get('.fit')==='whole':k==='racks'&&mem.get('.fit0')!=='fill';$('own').hidden=k==='none';$('newphoto').hidden=k!=='photo';$('bg').classList.toggle('dim',w);
   $('whole').hidden=!w;$('whole').style.backgroundImage=w?'url("'+u+'")':'';
   document.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fit==='whole')===w));
   return own;
 }
 document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{$('bgerr').textContent='';
   if(b.dataset.bg==='photo'&&!mem.get('.photo')){$('photo').click();return}mem.set('.bg',b.dataset.bg);paint()});
-document.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{mem.set('.fit',b.dataset.fit);paint()});
+document.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{mem.set(mem.get('.bg')==='photo'?'.fit':'.fit0',b.dataset.fit);paint()});
 $('newphoto').onclick=()=>$('photo').click();
 $('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();
