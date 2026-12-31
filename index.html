@@ -58,7 +58,7 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:650}
 input[type=time]{padding:0 4px;-webkit-appearance:none;appearance:none;display:block;line-height:48px;text-align:center}
 input[type=time]::-webkit-date-and-time-value{text-align:center}
-.sum:empty{display:none}.sum{margin-top:8px}
+.sum:empty{display:none}.sum{margin:8px 0}
 .result{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px}
 .big{font-size:46px;line-height:1;font-weight:750;letter-spacing:-.02em}
 .right{text-align:right}
@@ -241,15 +241,15 @@ function readTime(p){const h=num(p+'h'),m=num(p+'m');return isNaN(h)||isNaN(m)||
 function setSign(p,neg){const b=$(p+'s');b.dataset.neg=neg?1:0;b.textContent=p==='ov'?(neg?'− koriščenje':'+ nadure'):(neg?'− v minusu':'+ v dobrem')}
 function writeTime(p,m,blank){if($(p+'s'))setSign(p,m<0);const a=Math.abs(m);$(p+'h').value=blank&&!m?'':Math.floor(a/60);$(p+'m').value=blank&&!m?'':String(a%60).padStart(2,'0')}
 function readForm(){
-  const pt=$('moves').value.trim(),d={p:pt===''?null:num('moves'),o:num('trans'),b:0,n:mode==='h'?readTime('ov'):0};
+  const pt=$('moves').value.trim(),d={p:pt===''?null:num('moves'),o:num('trans'),b:0,n:readTime('ov')};
   if(Number.isNaN(d.p))return{e:'Premike vpiši kot celo število, npr. 150.',at:'moves'};
   if(isNaN(d.o))return{e:'Ostale transporte vpiši v minutah, npr. 30.',at:'trans'};
   const reg=$('reg').value.trim()===''?db.settings.pause:num('reg');
   if(isNaN(reg))return{e:'Pavzo vpiši v minutah, npr. 20.',at:'reg'};
   if(reg!==db.settings.pause)d.r=reg;
-  if(isNaN(d.n))return{e:'Pri nadurah vpiši cele ure in minute od 0 do 59.',at:'ovh'};
-  if(mode==='t'){const a=tval('tin'),z=tval('tout');
-    if((a===null)!==(z===null))return{e:a===null?'Vpiši še prihod.':'Vpiši še odhod.',at:a===null?'tin':'tout'};
+  const a=tval('tin'),z=tval('tout');
+  if(a===null&&z===null&&isNaN(d.n))return{e:'Pri urah vpiši cele ure in minute od 0 do 59.',at:'ovh'};
+  {if((a===null)!==(z===null))return{e:a===null?'Vpiši še prihod.':'Vpiši še odhod.',at:a===null?'tin':'tout'};
     if(a!==null){if(a===z)return{e:'Prihod in odhod ne smeta biti enaka.',at:'tout'};d.a=a;d.z=z;d.n=over(d,db.settings)}}
   if(d.p===null&&!d.n&&!timed(d))return{e:'Vpiši premike. Prazni lahko ostanejo le, če vpišeš ure.',at:'moves',quiet:true};
   if(d.p!==null&&mins(d,db.settings)<=0)return{e:'Odbitki so daljši od delovnega časa. Preveri minute in ure.',at:'trans'};
@@ -257,6 +257,13 @@ function readForm(){
 }
 function tval(id){const m=$(id).value.match(/^(\d\d):(\d\d)/);return m?+m[1]*60+ +m[2]:null}
 function setMode(m){mode=m;$('mt').setAttribute('aria-pressed',m==='t');$('mh').setAttribute('aria-pressed',m==='h');$('boxt').hidden=m!=='t';$('boxh').hidden=m!=='h'}
+let auto=false; // plus/minus je izračunan iz prihoda in odhoda
+function syncTimes(){ // velja zadnji vnos: časa izpolnita plus/minus
+  const a=tval('tin'),z=tval('tout');
+  if(a!==null&&z!==null&&a!==z){writeTime('ov',over({a,z},db.settings));auto=true}
+  else if(auto){writeTime('ov',0,true);auto=false}
+}
+function manualHours(){$('tin').value='';$('tout').value='';auto=false} // ročni plus/minus zamenja časa
 const sign=n=>(n>0?'+':'')+hm(n), t5=m=>hm(m).padStart(5,'0');
 function openExtra(o){$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Skrij dodatke':'Dodaj transporte, ure, pavzo'}
 function preview(){
@@ -264,7 +271,9 @@ function preview(){
   $('rate').textContent=d?f1(rateOf(d,db.settings)):'–';
   $('hours').textContent=d&&d.p!==null?hm(mins(d,db.settings))+' dejanskega dela':'';
   const a=tval('tin'),z=tval('tout'),x={a,z};
-  $('tsum').textContent=mode!=='t'?'':a===null||z===null||a===z?'Brez vnosa velja običajen delavnik '+hm(db.settings.shift)+'.':
+  const both=a!==null&&z!==null&&a!==z,h=readTime('ov');
+  $('tsum').textContent=mode==='h'?(both?'Izračunano iz prihoda '+hm(a)+' in odhoda '+hm(z)+'.':''):
+    !both?(h?'Brez časov velja vneseno plus ali minus: '+sign(h)+'.':'Brez vnosa velja običajen delavnik '+hm(db.settings.shift)+'.'):
     'Prisotnost '+hm(presence(x))+(z<a?' (odhod naslednji dan)':'')+', stanje ur '+sign(over(x,db.settings))+'.';
 }
 function showDay(k){
@@ -273,7 +282,7 @@ function showDay(k){
   $('dayname').textContent=k===t?'Danes':k===shiftDay(t,-1)?'Včeraj':cap(DAYS[x.getDay()]);
   $('dayfull').textContent=(k===t||k===shiftDay(t,-1)?DAYS[x.getDay()]+', ':'')+x.getDate()+'. '+MON[x.getMonth()]+' '+x.getFullYear();
   $('moves').value=d&&d.p!==null?d.p:'';$('trans').value=d&&d.o||'';$('reg').value=d&&d.r!==undefined?d.r:'';$('reg').placeholder=db.settings.pause;
-  const td=!!d&&timed(d);writeTime('ov',d&&!td?d.n:0,true);
+  const td=!!d&&timed(d);writeTime('ov',d?over(d,db.settings):0,!td);auto=td;
   $('tin').value=td?t5(d.a):'';$('tout').value=td?t5(d.z):'';
   setMode(td?'t':d&&d.n?'h':db.settings.mode);openExtra(mode==='t'||!!d&&!!(d.o||d.n||d.r!==undefined));
   $('del').hidden=!d;$('save').textContent=d?'Shrani spremembe':'Shrani dan';$('err').textContent=blocked?NOSAVE:'';
@@ -333,14 +342,14 @@ $('next').onclick=()=>go(shiftDay(cur,1))&&render();
 $('date').onchange=e=>{if(!e.target.value){e.target.value=cur;return}go(e.target.value)&&render()};
 $('date').onclick=e=>{try{e.target.showPicker()}catch{}};
 $('more').onclick=()=>openExtra($('extra').hidden);
-$('ovs').onclick=()=>{setSign('ov',!+$('ovs').dataset.neg);dirty=true;$('err').textContent='';preview()};
+$('ovs').onclick=()=>{setSign('ov',!+$('ovs').dataset.neg);manualHours();dirty=true;$('err').textContent='';preview()};
 for(const m of['h','t'])$('m'+m).onclick=()=>{setMode(m);dirty=true;$('err').textContent='';preview()};
 $('sbs').onclick=()=>setSign('sb',!+$('sbs').dataset.neg);
-$('form').oninput=()=>{dirty=true;$('err').textContent='';preview()};
+$('form').oninput=e=>{const id=e.target.id;if(id==='tin'||id==='tout')syncTimes();else if(id==='ovh'||id==='ovm')manualHours();dirty=true;$('err').textContent='';preview()};
 $('sform').oninput=()=>$('serr').textContent='';
 $('form').onsubmit=e=>{e.preventDefault();
   const r=readForm();
-  if(r.e){$('err').textContent=r.e;if(r.at!=='moves')openExtra(true);$(r.at).focus();return}
+  if(r.e){$('err').textContent=r.e;if(r.at!=='moves')openExtra(true);if(r.at==='tin'||r.at==='tout')setMode('t');if(r.at==='ovh')setMode('h');$(r.at).focus();return}
   if(!store({...db,settings:{...db.settings,mode},days:{...db.days,[cur]:r.d}})){$('err').textContent=NOSAVE;return}
   document.activeElement?.blur();showDay(cur);render();toast('Dan je shranjen.');
   navigator.storage?.persist?.().catch(()=>{});
@@ -356,7 +365,7 @@ $('sform').onsubmit=e=>{e.preventDefault();
   else if(base(s)<=0)x='Pavza in garderoba sta daljši od delavnika.';
   if(x){$('serr').textContent=x;return}
   if(!store({...db,settings:{...db.settings,...s}})){$('serr').textContent=NOSAVE;return}
-  document.activeElement?.blur();$('reg').placeholder=s.pause;preview();render();toast('Nastavitve so shranjene.');
+  document.activeElement?.blur();$('reg').placeholder=s.pause;if(auto)syncTimes();preview();render();toast('Nastavitve so shranjene.');
 };
 $('gosettings').onclick=()=>tab('nastavitve');
 $('hideinstall').onclick=()=>{try{localStorage.setItem(KEY+'.hint','1')}catch{}$('install').hidden=true;render()};
