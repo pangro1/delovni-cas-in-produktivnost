@@ -28,6 +28,7 @@ html{background:var(--floor)}
 #bg:not([style])::after{opacity:1}
 #bg.dim{filter:blur(22px);transform:scale(1.15)}
 #whole{position:fixed;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:100%;height:100vh;z-index:-1;background:bottom/contain no-repeat;opacity:.85}
+#fade{position:fixed;left:0;top:0;width:100%;height:calc(env(safe-area-inset-top) + 110px);z-index:-1;background:linear-gradient(var(--floor) env(safe-area-inset-top),transparent)}
 #dayfull{color:var(--ink)}
 .month h2,#ver{color:var(--ink);background:var(--panel);border-radius:6px;padding:4px 12px;width:fit-content}
 #ver{margin:16px auto 0}
@@ -68,9 +69,11 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .three{grid-template-columns:repeat(3,1fr);margin:0}.three button+button{margin-left:-1px}.three button:nth-child(2){border-radius:0}
 .seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:650}
 #boxt{position:relative}
-.quick{position:absolute;left:-8px;right:-8px;top:calc(100% + 6px);z-index:1;padding:8px;gap:8px;background:var(--panel);border:2px solid var(--blue);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-.quick button{padding:0 4px;white-space:nowrap}
-.quick button[aria-pressed=true]{border:2px solid var(--blue);font-weight:650}
+.quick{position:absolute;left:0;width:calc(50% - 6px);min-width:150px;top:calc(100% + 6px);z-index:1;background:var(--panel);border:2px solid var(--blue);border-radius:8px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.quick.right{left:auto;right:0}
+.quick button{display:block;width:100%;min-height:52px;border:0;border-radius:0;padding:0 8px;white-space:nowrap}
+.quick button+button{border-top:1px solid var(--line)}
+.quick button[aria-pressed=true]{background:var(--blue);color:var(--on-blue);font-weight:650}
 .clock{position:relative}
 .clock>input{padding:0 48px 0 12px;text-align:center}
 .pick{position:absolute;right:1px;top:1px;width:46px;height:48px;border-left:1px solid var(--line);display:grid;place-items:center;border-radius:0 5px 5px 0;overflow:hidden}
@@ -105,7 +108,7 @@ td:last-child{text-align:right;font-weight:650}
 </style>
 </head>
 <body>
-<div id="bg"></div><div id="whole" hidden></div>
+<div id="bg"></div><div id="whole" hidden></div><div id="fade"></div>
 <main>
 <section id="tab-vnos">
   <div class="dayhead">
@@ -133,7 +136,7 @@ td:last-child{text-align:right;font-weight:650}
       </div>
       <div role="group" aria-labelledby="ovl"><span class="lab" id="ovl">Ure tega dne</span>
         <div class="seg"><button type="button" id="mh" aria-pressed="true">Plus ali minus</button><button type="button" id="mt" aria-pressed="false">Prihod in odhod</button></div>
-        <div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="two quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
+        <div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
         <p class="soft sum" id="tsum"></p>
         <div class="time" id="boxh"><button type="button" class="sign" id="ovs" data-neg="0">+ nadure</button>
         <input id="ovt" inputmode="numeric" maxlength="6" placeholder="hh:mm" aria-label="Ure in minute" aria-describedby="err"></div>
@@ -190,7 +193,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div>
-  <p class="soft" id="ver">Različica 9 (31. 12. 2026)</p>
+  <p class="soft" id="ver">Različica 10 (31. 12. 2026)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -331,7 +334,7 @@ function showDay(k){
   $('moves').value=d&&d.p!==null?d.p:'';$('trans').value=d&&d.o||'';$('reg').value=d&&d.r!==undefined?d.r:'';$('reg').placeholder=db.settings.pause;
   const td=!!d&&timed(d);writeHours(d?over(d,db.settings):0,!td);auto=td;
   $('tin').value=td?t5(d.a):'';$('tout').value=td?t5(d.z):'';
-  setMode(td?'t':d&&d.n?'h':db.settings.mode);openExtra(mode==='t'||!!d&&!!(d.o||d.n||d.r!==undefined));
+  setMode(td?'t':d&&d.n?'h':db.settings.mode);openExtra(!!d&&!!(d.o||d.n||timed(d)||d.r!==undefined));
   $('del').hidden=!d;$('save').textContent=d?'Shrani spremembe':'Shrani dan';$('err').textContent=blocked?NOSAVE:'';
   preview();
 }
@@ -399,10 +402,10 @@ const using=()=>['tin','tout'].includes(document.activeElement?.id)||$('quick').
 const closeSoon=()=>setTimeout(()=>{if(!pressing&&!using())offer(false)},150);
 $('quick').onpointerdown=e=>{pressing=true;e.preventDefault()};
 for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(pressing){setTimeout(()=>{pressing=false;closeSoon()},300)}});
-$('boxt').addEventListener('focusin',e=>{if(e.target.id==='tin'||e.target.id==='tout')offer(true);else if(!$('quick').contains(e.target))offer(false)});
+$('boxt').addEventListener('focusin',e=>{if(e.target.id==='tin'||e.target.id==='tout'){$('quick').classList.toggle('right',e.target.id==='tout');offer(true)}else if(!$('quick').contains(e.target))offer(false)});
 $('boxt').addEventListener('focusout',closeSoon);
 $('boxt').addEventListener('keydown',e=>{if(e.key==='Escape')offer(false)});
-for(const[a,z]of SHIFTS){const b=el('button','',a.replace(/^0/,'')+'–'+z);b.type='button';
+for(const[a,z]of SHIFTS){const b=el('button','',a+'–'+z);b.type='button';
   b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview();offer(false);document.activeElement?.blur()};$('quick').append(b)}
 for(const i of['tin','tout']){
   $(i).onchange=()=>{const v=tval(i);if(Number.isInteger(v))$(i).value=t5(v);syncTimes();preview()};
@@ -460,8 +463,8 @@ function paint(){
   const u=k==='photo'?pic:k==='racks'?'regali.svg':'';
   if(u)$('bg').style.backgroundImage='url("'+u+'")';else $('bg').removeAttribute('style');
   document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===k));
-  const w=k==='photo'&&mem.get('.fit')==='whole';$('own').hidden=k!=='photo';$('bg').classList.toggle('dim',w);
-  $('whole').hidden=!w;$('whole').style.backgroundImage=w?'url("'+pic+'")':'';
+  const w=k==='racks'||k==='photo'&&mem.get('.fit')==='whole';$('own').hidden=k!=='photo';$('bg').classList.toggle('dim',w);
+  $('whole').hidden=!w;$('whole').style.backgroundImage=w?'url("'+u+'")':'';
   document.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fit==='whole')===w));
   return own;
 }
@@ -485,7 +488,7 @@ load();paint();
 const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let hint=null;try{hint=localStorage.getItem(KEY+'.hint')}catch{}
 $('install').hidden=alone||!!hint||!matchMedia('(pointer:coarse)').matches;
-showDay(cur);render();tab('vnos');
+showDay(cur);openExtra(false);render();tab('vnos'); // odpre se vedno z zaprtimi dodatki
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
