@@ -41,7 +41,7 @@ button,input{font:inherit;color:inherit}
 button{min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 16px;cursor:pointer;touch-action:manipulation}
 input{width:100%;height:50px;border:1px solid var(--soft);border-radius:6px;background:var(--field);padding:0 12px;min-width:0}
 input::placeholder{color:var(--soft);opacity:.75}
-#sbd{-webkit-appearance:none;appearance:none;text-align:left;line-height:48px}
+.datein{-webkit-appearance:none;appearance:none;text-align:left;line-height:48px}
 label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 :focus-visible{outline:3px solid var(--beam);outline-offset:2px}
 .main{background:var(--blue);color:var(--on-blue);border-color:var(--blue);font-weight:650;font-size:18px;width:100%;min-height:56px}
@@ -58,6 +58,8 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .fh svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .fh[aria-expanded=true] svg{transform:rotate(180deg)}
 .fb>.stack{padding:2px 16px 16px}
+.main:disabled{opacity:.5}
+#form>#off{margin-top:0}
 .leave{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 .err{color:var(--bad);font-size:15px}
 .err:empty{display:none}
@@ -170,6 +172,7 @@ td:last-child{text-align:right;font-weight:650}
     <button type="button" class="wide" id="gosettings" style="margin-top:12px">Odpri nastavitve</button>
   </div>
   <form class="panel stack" id="form" novalidate autocomplete="off">
+    <div id="work" class="stack">
     <div><label for="moves" style="text-align:center">Produktivnost</label><input id="moves" placeholder="število premikov" inputmode="numeric" maxlength="5" aria-describedby="err"></div>
     <button type="button" class="wide" id="more" aria-expanded="false" aria-controls="extra">Dodaj transporte, ure, pavzo</button>
     <div id="extra" class="stack" hidden>
@@ -191,6 +194,14 @@ td:last-child{text-align:right;font-weight:650}
     <p class="err" id="err" role="alert"></p>
     <button class="main" id="save">Shrani dan</button>
     <button type="button" class="wide danger" id="del" hidden>Izbriši ta dan</button>
+    <button type="button" class="wide" id="lvopen" aria-expanded="false" aria-controls="lvbox">Označi kot dopust</button>
+    <div id="lvbox" class="stack" hidden>
+      <div><label for="lvto">Dopust do vključno</label><input type="date" class="datein" id="lvto" aria-describedby="lvsum"></div>
+      <p class="soft" id="lvsum"></p>
+      <button type="button" class="main" id="lvok">Potrdi dopust</button>
+    </div>
+    </div>
+    <div id="off" class="stack" hidden><h2>Dopust</h2><p class="soft">Ta dan je označen kot dopust. Stanja ur ne spremeni.</p><button type="button" class="wide danger" id="lvdel">Odstrani dopust</button></div>
   </form>
   <div class="panel">
     <div class="two" style="align-items:start">
@@ -210,7 +221,7 @@ td:last-child{text-align:right;font-weight:650}
     <div role="group" aria-labelledby="sbl"><span class="lab" id="sbl">Stanje (ure in minute)</span>
       <div class="time"><button type="button" class="sign" id="sbs" data-neg="0">+ v dobrem</button>
       <input id="sbh" inputmode="numeric" maxlength="4" placeholder="ure" aria-label="Ure stanja" aria-describedby="serr"><b>:</b><input id="sbm" inputmode="numeric" maxlength="2" placeholder="min" aria-label="Minute stanja" aria-describedby="serr"></div>
-      <label for="sbd" style="margin-top:10px">Velja za konec dneva</label><input type="date" id="sbd" aria-describedby="sbn serr">
+      <label for="sbd" style="margin-top:10px">Velja za konec dneva</label><input type="date" class="datein" id="sbd" aria-describedby="sbn serr">
       <p class="soft" id="sbn" style="margin-top:6px"></p>
     </div>
     <p class="err" id="serr" role="alert"></p>
@@ -218,7 +229,8 @@ td:last-child{text-align:right;font-weight:650}
   </form></div></div>
   <div class="panel fold" id="f-dopust"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-dopust"><span>Vnesi stanje dopusta</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-dopust" hidden><form class="stack" id="lform" novalidate autocomplete="off">
     <div><label for="lv">Preostali dopust (dni)</label><input id="lv" inputmode="decimal" maxlength="5" placeholder="npr. 18 ali 17,5" aria-describedby="lerr lvn"></div>
-    <p class="soft" id="lvn">Pokaže se na zavihku Vnos. Ko porabiš dopust, številko popravi tukaj. Prazno polje stanje odstrani.</p>
+    <div><label for="lvd">Velja za konec dneva</label><input type="date" class="datein" id="lvd" aria-describedby="lvn lerr"></div>
+    <p class="soft" id="lvn"></p>
     <p class="err" id="lerr" role="alert"></p>
     <button class="main">Shrani stanje dopusta</button>
   </form></div></div>
@@ -249,7 +261,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 27 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 28 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -270,7 +282,7 @@ td:last-child{text-align:right;font-weight:650}
 <script>
 'use strict';
 const KEY='premiki.v1', $=id=>document.getElementById(id);
-const DEF={start:0,at:null,leave:null,shift:480,pause:40,ward:5,set:false,mode:'h'};
+const DEF={start:0,at:null,leave:null,leaveAt:null,shift:480,pause:40,ward:5,set:false,mode:'h'};
 let mode='h',db={v:1,settings:{...DEF},days:{},backup:null}, cur=today(), dirty=false, blocked=false;
 
 /* ---------- izračun: vse v celih minutah ---------- */
@@ -287,7 +299,9 @@ function freeDay(k){
   const f=FEAST[k.slice(5)]||(k===easterMonday(+k.slice(0,4))?'velikonočni ponedeljek':'');if(f)return'praznik ('+f+')';
   const w=toDate(k).getDay();return w===6?'sobota':w===0?'nedelja':''}
 function gain(d,s,k){return over(d,s)+(freeDay(k)&&(timed(d)||d.p!==null)?s.shift:0)} // vnos samo plus/minus brez premikov ostane, kot je vpisan
-function attend(d,s,k){return Math.max(0,freeDay(k)?gain(d,s,k):s.shift+over(d,s))} // prisotnost z garderobo in pavzo; običajen dan je cel delavnik
+// dopust: dan ne spremeni stanja ur, odšteje se od vnesenega stanja, če je po datumu tega stanja
+function leaveLeft(x){const s=x.settings;return s.leave===null?null:Math.round((s.leave-Object.keys(x.days).filter(k=>x.days[k].v&&!(s.leaveAt&&k<=s.leaveAt)).length)*100)/100}
+function attend(d,s,k){return d.v?0:Math.max(0,freeDay(k)?gain(d,s,k):s.shift+over(d,s))} // prisotnost z garderobo in pavzo; običajen dan je cel delavnik
 function mins(d,s){return base(s)+s.pause-regular(d,s)+over(d,s)-d.o-d.b}
 function regular(d,s){return Number.isInteger(d.r)?d.r:s.pause} // brez vnosa velja pavza iz nastavitev
 function rateOf(d,s){const m=mins(d,s);return d.p===null||m<=0?null:d.p*60/m}
@@ -303,8 +317,8 @@ function compute(data){
 }
 function monthly(rows){
   const o={};
-  for(const x of rows){const q=o[x.k.slice(0,7)]??={att:0,used:0,bal:0,P:0,M:0,c:0,o:0,b:0,n:0};
-    q.n+=x.n;q.att+=x.att;q.used+=Math.max(0,-x.n);q.bal=x.bal;if(x.r!==null){q.P+=x.p;q.M+=x.m;q.c++;q.o+=x.o;q.b+=x.b}}
+  for(const x of rows){const q=o[x.k.slice(0,7)]??={v:0,att:0,used:0,bal:0,P:0,M:0,c:0,o:0,b:0,n:0};
+    q.n+=x.n;q.att+=x.att;if(x.v)q.v++;q.used+=Math.max(0,-x.n);q.bal=x.bal;if(x.r!==null){q.P+=x.p;q.M+=x.m;q.c++;q.o+=x.o;q.b+=x.b}}
   return o;
 }
 /* ---------- oblike ---------- */
@@ -329,17 +343,18 @@ function clean(j){
   if(!j||typeof j!=='object'||j.v!==1||!j.settings||!j.days||typeof j.days!=='object')bad();
   const s=j.settings;
   if(!span(s.start,599999)||!whole(s.shift,1440)||!whole(s.pause,999)||!whole(s.ward,999)||base(s)<=0)bad();
-  if(s.at!=null&&!goodDay(s.at)||s.leave!=null&&!goodLeave(s.leave))bad();
+  if(s.at!=null&&!goodDay(s.at)||s.leave!=null&&!goodLeave(s.leave)||s.leaveAt!=null&&!goodDay(s.leaveAt))bad();
   const days={};
   for(const[k,d]of Object.entries(j.days)){
     if(!goodDay(k)||!d||typeof d!=='object')bad();
     if(!(d.p===null||whole(d.p,99999))||!whole(d.o,9999)||!whole(d.b,9999)||!span(d.n,5999))bad();
+    if(d.v){days[k]={p:null,o:0,b:0,n:0,v:1};continue} // dan dopusta
     days[k]={p:d.p,o:d.o,b:d.b,n:d.n};
     if(d.r!==undefined){if(!whole(d.r,9999))bad();days[k].r=d.r}
     if(d.b){days[k].r=(d.r??s.pause)+d.b;days[k].b=0} // nekdanja dodatna pavza se prišteje k pavzi dneva
     if(d.a!==undefined||d.z!==undefined){if(!whole(d.a,1439)||!whole(d.z,1439)||d.a===d.z)bad();days[k].a=d.a;days[k].z=d.z}
   }
-  return{v:1,settings:{start:s.start,at:s.at??null,leave:s.leave??null,shift:s.shift,pause:s.pause,ward:s.ward,set:!!s.set,mode:s.mode==='t'?'t':'h'},days,backup:typeof j.backup==='string'?j.backup:null};
+  return{v:1,settings:{start:s.start,at:s.at??null,leave:s.leave??null,leaveAt:s.leaveAt??null,shift:s.shift,pause:s.pause,ward:s.ward,set:!!s.set,mode:s.mode==='t'?'t':'h'},days,backup:typeof j.backup==='string'?j.backup:null};
 }
 function load(){
   let raw=null;
@@ -461,6 +476,7 @@ function showDay(k){
   const td=!!d&&timed(d);writeHours(d?over(d,db.settings):0,!td);auto=td;
   $('tin').value=td?t5(d.a):'';$('tout').value=td?t5(d.z):'';
   setMode(td?'t':d&&d.n?'h':db.settings.mode);openExtra(!!d&&!!(d.o||d.n||timed(d)||d.r!==undefined));
+  const off=!!(d&&d.v);$('work').hidden=off;$('off').hidden=!off;$('lvopen').hidden=!!freeDay(k);leaveBox(false);
   $('del').hidden=!d;$('save').textContent=d?'Shrani spremembe':'Shrani dan';$('err').textContent=blocked?NOSAVE:'';
   preview();
 }
@@ -480,7 +496,7 @@ function rack(rows){
   r(0,H-avg/max*H-1.5,W,3,'var(--beam)');
   box.append(s,el('p','soft','Stolpci so zadnji vneseni dnevi, črta je skupno povprečje.'));
 }
-const days=v=>{const n=v%100;return String(v).replace('.',',')+' '+(v%1?'dneva':n===1?'dan':n===2?'dneva':n===3||n===4?'dnevi':'dni')};
+const days=v=>{const n=Math.abs(v)%100;return String(v).replace('.',',').replace('-','−')+' '+(v%1?'dneva':n===1?'dan':n===2?'dneva':n===3||n===4?'dnevi':'dni')};
 function render(){
   const rows=compute(db),z=rows[rows.length-1],w=rows.filter(x=>x.avg!==null).pop();
   $('avg').textContent=w?f1(w.avg):'–';$('bal').textContent=hm(z?z.bal:db.settings.start);rack(rows);
@@ -491,7 +507,7 @@ function render(){
     const mk=x.k.slice(0,7);
     if(mk!==m){m=mk;const h=el('div','month');h.append(el('h2','',cap(MON[+mk.slice(5)-1])+' '+mk.slice(0,4)));ul=el('ul','list');D.append(h,ul)}
     const li=el('li'),b=el('button','row');b.type='button';
-    const a=[];if(x.p!==null)a.push('Premiki: '+x.p);if(x.o)a.push('transporti '+x.o+' min');if(x.r0!==undefined)a.push('pavza '+x.r0+' min');if(timed(x))a.push(hm(x.a)+'–'+hm(x.z)+' ('+sign(x.n)+')');else if(x.n&&!(freeDay(x.k)&&x.p!==null))a.push((x.n>0?'nadure ':'koriščenje ')+hm(Math.abs(x.n)));const fr=freeDay(x.k);if(fr)a.push(fr+(x.p!==null||timed(x)?', nadure '+hm(x.n):''));
+    const a=[];if(x.v)a.push('dopust');if(x.p!==null)a.push('Premiki: '+x.p);if(x.o)a.push('transporti '+x.o+' min');if(x.r0!==undefined)a.push('pavza '+x.r0+' min');if(timed(x))a.push(hm(x.a)+'–'+hm(x.z)+' ('+sign(x.n)+')');else if(x.n&&!(freeDay(x.k)&&x.p!==null))a.push((x.n>0?'nadure ':'koriščenje ')+hm(Math.abs(x.n)));const fr=freeDay(x.k);if(fr)a.push(fr+(x.p!==null||timed(x)?', nadure '+hm(x.n):''));
     b.append(el('span','',dshort(x.k)),el('b','',f1(x.r)),el('span','soft',a.join(', ')),el('span','soft',x.avg===null||x.r===null?'stanje '+hm(x.bal):'skupno '+f1(x.avg)));
     b.onclick=()=>{if(go(x.k))tab('vnos')};li.append(b);ul.append(li);
   }
@@ -500,10 +516,10 @@ function render(){
   for(const k of ks){const q=mo[k],p=el('div','panel'),t=el('table'),tb=el('tbody'),hd=el('div','result');hd.style.cssText='border:0;padding:0;align-items:center';
     const r=el('div','right');r.append(el('span','num',f1(q.M?q.P*60/q.M:null)),el('br'),el('span','soft','na uro'));
     hd.append(el('h2','',cap(MON[+k.slice(5)-1])+' '+k.slice(0,4)),r);
-    for(const[a,b]of[['Premiki',q.P],['Dejansko delo',hm(q.M)],['Skupna prisotnost',hm(q.att)],['Dnevi s premiki',q.c],['Ostali transporti',hm(q.o)],['Sprememba stanja ur',(q.n>0?'+':'')+hm(q.n)],['Koriščenje ur',hm(q.used)],['Stanje ur',hm(q.bal)]]){const tr=el('tr');tr.append(el('td','soft',a),el('td','',String(b)));tb.append(tr)}
+    for(const[a,b]of[['Premiki',q.P],['Dejansko delo',hm(q.M)],['Skupna prisotnost',hm(q.att)],['Dnevi s premiki',q.c],['Ostali transporti',hm(q.o)],['Sprememba stanja ur',(q.n>0?'+':'')+hm(q.n)],['Koriščenje ur',hm(q.used)],['Stanje ur',hm(q.bal)],...(q.v?[['Dopust',days(q.v)]]:[])]){const tr=el('tr');tr.append(el('td','soft',a),el('td','',String(b)));tb.append(tr)}
     t.append(tb);p.append(hd,t);M.append(p)}
   const s=db.settings;writeTime('sb',s.start);writeTime('sw',s.shift);$('sp').value=s.pause;$('sg').value=s.ward;
-  $('lv').value=s.leave===null?'':String(s.leave).replace('.',',');$('leave').hidden=s.leave===null;$('leaven').textContent=s.leave===null?'':days(s.leave);
+  const lf=leaveLeft(db);$('lv').value=s.leave===null?'':String(s.leave).replace('.',',');$('leave').hidden=lf===null;$('leaven').textContent=lf===null?'':days(lf);$('lvd').value=s.leaveAt??(s.leave===null?today():'');pickedL=false;noteLeave();
   $('sbd').value=s.at??(s.set&&Object.keys(db.days).length?'':today());picked=false;noteAt();
   if(!s.set&&!s.start){$('sbh').value='';$('sbm').value=''}
   $('last').textContent=db.backup?'Zadnja kopija: '+toDate(db.backup).toLocaleDateString('sl-SI'):'Kopije še nisi shranil.';
@@ -549,6 +565,10 @@ function newStart(){if(!picked)$('sbd').value=today();noteAt()}
 $('sbs').onclick=()=>{setSign('sb',!+$('sbs').dataset.neg);newStart()};
 $('sbh').oninput=$('sbm').oninput=newStart;
 $('sbd').oninput=()=>{picked=true;noteAt()};
+let pickedL=false,lvmove=null;
+function noteLeave(){const k=$('lvd').value,l=leaveLeft(db);$('lvn').textContent=(k?'Odštevajo se dnevi dopusta po '+dlong(k)+'.':'Odštevajo se vsi označeni dnevi dopusta.')+(l===null?'':' Zdaj ostane '+days(l)+'.')+' Prazno polje stanje odstrani.'}
+$('lv').oninput=()=>{if(!pickedL)$('lvd').value=today();noteLeave()};
+$('lvd').oninput=()=>{pickedL=true;noteLeave()};
 // zapiranje: ponudba je takoj zaprta, njena slika pa se zloži nazaj navzgor (drugi termin, nato prvi)
 function foldOffer(){
   const q=$('quick');document.querySelectorAll('.going').forEach(e=>e.remove());
@@ -615,11 +635,37 @@ $('sform').onsubmit=e=>{e.preventDefault();
 $('lform').onsubmit=e=>{e.preventDefault();
   const t=$('lv').value.trim().replace(',','.'),v=t===''?null:/^\d{1,3}(\.\d{1,2})?$/.test(t)?+t:NaN;
   if(v!==null&&!goodLeave(v)){$('lerr').textContent='Vpiši število dni, npr. 18 ali 17,5.';return}
-  saveSettings({leave:v},'lerr',v===null?'Stanje dopusta je odstranjeno.':'Stanje dopusta je shranjeno.','dopust')};
+  const at=v===null?null:$('lvd').value||null;if(v!==null&&!at&&(pickedL||db.settings.leaveAt)){$('lerr').textContent='Izberi dan, za katerega velja stanje dopusta.';return}
+  saveSettings({leave:v,leaveAt:at},'lerr',v===null?'Stanje dopusta je odstranjeno.':'Stanje dopusta je shranjeno.','dopust')};
 $('wform').onsubmit=e=>{e.preventDefault();
   const s={shift:readTime('sw'),pause:num('sp'),ward:num('sg')};
   const x=isNaN(s.shift)||s.shift>1440?'Delavnik: vpiši ure in minute, npr. 8 in 00.':isNaN(s.pause)||isNaN(s.ward)?'Pavzo in garderobo vpiši v minutah.':base(s)<=0?'Pavza in garderoba sta daljši od delavnika.':'';
   if(x){$('werr').textContent=x;return}saveSettings(s,'werr','Delavnik je shranjen.','cas')};
+// označevanje dopusta: od izbranega dne do vključno izbranega konca, brez vikendov, praznikov in dni z vnosi
+function leaveBox(o){lvmove?.cancel();$('lvbox').hidden=!o;$('lvopen').setAttribute('aria-expanded',o);$('lvopen').textContent=o?'Prekliči dopust':'Označi kot dopust';if(o){$('lvto').value=cur;leaveSum()}}
+function leavePlan(){const to=$('lvto').value,add=[],busy=[];if(!goodDay(to)||to<cur||to>shiftDay(cur,366))return null;
+  for(let k=cur;k<=to;k=shiftDay(k,1))if(!freeDay(k)){const d=db.days[k];if(d?.v)continue;(d&&k!==cur?busy:add).push(k)}
+  return{add,busy}}
+function leaveSum(){const q=leavePlan(),l=leaveLeft(db),s=db.settings;$('lvok').disabled=!q||!q.add.length;
+  if(!q){$('lvsum').textContent='Izberi dan od '+dlong(cur)+' naprej, največ eno leto.';return}
+  const cut=q.add.filter(k=>!(s.leaveAt&&k<=s.leaveAt)).length;
+  $('lvsum').textContent=days(q.add.length)+' dopusta brez vikendov in praznikov.'+(l===null?'':cut?' Ostane '+days(Math.round((l-cut)*100)/100)+'.':' Stanje dopusta je vneseno za '+dlong(s.leaveAt)+', zato se ne odšteje.')+(q.busy.length?' Izpuščeni so dnevi z vnosi: '+q.busy.length+'.':'')}
+function glideLeave(o){
+  const x=$('lvbox'),calm=!x.animate||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const now=x.hidden?{height:'0px',marginTop:'0px',opacity:0}:(c=>({height:c.height,marginTop:c.marginTop,opacity:c.opacity}))(getComputedStyle(x));
+  const see=()=>{const by=$('lvok').getBoundingClientRect().bottom+12-(innerHeight-document.querySelector('nav').offsetHeight);if(by>0)scrollBy({top:by,behavior:calm?'auto':'smooth'})};
+  lvmove?.cancel();lvmove=null;if(calm){leaveBox(o);if(o)see();return}
+  if(o)leaveBox(true);else{$('lvopen').setAttribute('aria-expanded',false);$('lvopen').textContent='Označi kot dopust'}
+  const c=getComputedStyle(x),clip={clipPath:'inset(0 -6px)'},a=x.animate([{...now,...clip},{...(o?{height:c.height,marginTop:c.marginTop,opacity:1}:{height:'0px',marginTop:'0px',opacity:0}),...clip}],{duration:o?420:320,easing:'cubic-bezier(.3,.7,.3,1)',fill:o?'none':'forwards'});
+  lvmove=a;a.onfinish=()=>{lvmove=null;if(o)see();else{a.cancel();leaveBox(false)}}}
+$('lvopen').onclick=()=>glideLeave($('lvopen').getAttribute('aria-expanded')!=='true');
+$('lvto').oninput=e=>{e.stopPropagation();leaveSum()};
+$('lvok').onclick=()=>{const q=leavePlan();if(!q||!q.add.length)return;
+  if((db.days[cur]||dirty)&&!confirm('Vnos za '+dshort(cur)+' bo zamenjan z dopustom. Nadaljujem?'))return;
+  const add={};for(const k of q.add)add[k]={p:null,o:0,b:0,n:0,v:1};
+  if(!store({...db,days:{...db.days,...add}})){$('err').textContent=NOSAVE;return}
+  document.activeElement?.blur();showDay(cur);render();scrollTo(0,0);const l=leaveLeft(db);toast('Dopust: '+days(q.add.length)+(l===null?'.':', ostane '+days(l)+'.'))};
+$('lvdel').onclick=()=>{const d={...db.days};delete d[cur];if(!store({...db,days:d})){toast(NOSAVE);return}showDay(cur);render();toast('Dopust je odstranjen.')};
 $('gosettings').onclick=()=>{tab('nastavitve');setFold('ure',true)};
 // vodič do ikone na začetnem zaslonu; v brskalniku znotraj Messengerja ipd. najprej pokaže pot v pravi brskalnik
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,DROID=/Android/.test(UA);
