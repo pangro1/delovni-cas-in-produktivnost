@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Delovnik</title>
+<title>Moje ure</title>
 <meta name="description" content="Dnevni premiki, povprečje na uro in stanje ur.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#e9edf2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121a24" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Delovnik">
+<meta name="apple-mobile-web-app-title" content="Moje ure">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -281,7 +281,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 33 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 34 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -787,14 +787,14 @@ function guide(){
     $('inor').textContent='Če gumb ne deluje:';
     steps(['V kotu tega okna tapni <b>⋯</b>, <b>⋮</b> ali '+SHARE+'.','Izberi <b>Odpri v brskalniku</b> (Open in browser).']);
   }else{
-    $('inh').textContent='Dodaj Delovnik na začetni zaslon';
+    $('inh').textContent='Dodaj Moje ure na začetni zaslon';
     $('inp').textContent='Potem vpisuj vedno v aplikaciji z ikone. Vnosi iz brskalnika se vanjo ne prenesejo vedno.';
     if(ask){go('Dodaj na začetni zaslon',async()=>{const q=ask;ask=null;q.prompt();const c=await q.userChoice.catch(()=>null);if(c?.outcome==='accepted')closeGuide();else{since=Date.now();guide()}});steps([]);return}
     go();
     if(CHROME&&!failed){go('Dodaj na začetni zaslon',countdown);if(waiting)countdown();$('inor').textContent='Hitreje, brez čakanja:'}
     if(failed)$('inor').textContent='Chrome okna ni ponudil. Morda je ikona že na telefonu, sicer jo dodaj tako:';
-    steps(IOS?[/CriOS/.test(UA)?'Tapni '+SHARE+' <b>Deli</b> (Share) ob naslovu strani.':'Tapni '+SHARE+' <b>Deli</b> (Share). Če ga ne vidiš, najprej tapni <b>⋯</b>.','Podrsaj navzdol in izberi <b>Dodaj na začetni zaslon</b> (Add to Home Screen).','Tapni <b>Dodaj</b> (Add) in odpri Delovnik z nove ikone.']:
-      ['Tapni meni <b>⋮</b> v kotu brskalnika.','Izberi <b>Dodaj na začetni zaslon</b> ali <b>Namesti aplikacijo</b>.','Potrdi in odpri Delovnik z nove ikone.']);
+    steps(IOS?[/CriOS/.test(UA)?'Tapni '+SHARE+' <b>Deli</b> (Share) ob naslovu strani.':'Tapni '+SHARE+' <b>Deli</b> (Share). Če ga ne vidiš, najprej tapni <b>⋯</b>.','Podrsaj navzdol in izberi <b>Dodaj na začetni zaslon</b> (Add to Home Screen).','Tapni <b>Dodaj</b> (Add) in odpri Moje ure z nove ikone.']:
+      ['Tapni meni <b>⋮</b> v kotu brskalnika.','Izberi <b>Dodaj na začetni zaslon</b> ali <b>Namesti aplikacijo</b>.','Potrdi in odpri Moje ure z nove ikone.']);
   }
 }
 function closeGuide(){if(!INAPP)try{sessionStorage.setItem(KEY+'.hint','1')}catch{}$('install').hidden=true;render()}
@@ -803,11 +803,11 @@ $('again').onclick=()=>{guide();$('install').hidden=false;$('install').scrollTop
 $('incopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(HERE+'?namesti');ok=true}catch{const t=el('textarea');t.value=HERE+'?namesti';$('install').append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
   toast(ok?'Povezava je kopirana. Prilepi jo v '+(IOS?'Safari':'brskalnik')+'.':'Kopiranje ni uspelo. Uporabi meni v kotu.')};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;failed=false;clearInterval(waiting);waiting=0;if(!$('install').hidden)guide()});
-addEventListener('appinstalled',()=>{if(!$('install').hidden)closeGuide();toast('Delovnik je na začetnem zaslonu. Odpri ga z ikone.')});
+addEventListener('appinstalled',()=>{if(!$('install').hidden)closeGuide();toast('Moje ure so na začetnem zaslonu. Odpri jih z ikone.')});
 $('export').onclick=async()=>{
   $('berr').textContent='';
   if(blocked){$('berr').textContent=NOSAVE;return}
-  const name='delovnik-kopija-'+today()+'.json',txt=JSON.stringify({...db,backup:today()},null,1),file=new File([txt],name,{type:'application/json'});
+  const name='moje-ure-kopija-'+today()+'.json',txt=JSON.stringify({...db,backup:today()},null,1),file=new File([txt],name,{type:'application/json'});
   let ok=false;
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){
     try{await navigator.share({files:[file]});ok=true}catch(e){if(e.name==='AbortError')return}}
