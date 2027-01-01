@@ -181,6 +181,27 @@ nav button:focus-visible{outline-offset:-3px}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 td{padding:7px 0;border-top:1px solid var(--line)}
 td:last-child{text-align:right;font-weight:650}
+/* zgornji del brez podlage: slika sega do vrha, napisi imajo sij */
+:root{--halo:#fff;--top:#000}
+@media(prefers-color-scheme:dark){:root{--halo:#05090e;--top:#fff}}
+.pic #fade{display:none}
+.pic section>h1,.pic .dayhead .mid,.pic .mini h1{text-shadow:0 0 1px var(--halo),0 0 2px var(--halo),0 0 2px var(--halo),0 0 4px var(--halo),0 0 4px var(--halo),0 0 7px var(--halo),0 0 10px var(--halo),0 0 14px var(--halo);color:var(--top)}
+.pic .dayhead button{background:color-mix(in srgb,var(--panel) 82%,transparent);border-color:transparent}
+.pic .dayhead .mid .soft{color:var(--top);font-weight:600}
+/* ikone ob napisih: bel znak na zeleni, modri ali črni ploščici */
+:root{--black:#14181d;--ring:transparent}@media(prefers-color-scheme:dark){:root{--black:#000;--ring:#ffffff59}}
+[data-i]{--k:var(--blue)}[data-k=g]{--k:var(--green)}[data-k=o]{--k:var(--black)}
+[data-i]::before{content:'';flex:none;width:23px;height:23px;border-radius:7px;background:var(--k) var(--g) center/17px no-repeat}
+label[data-i],.lab[data-i],p[data-i],span[data-i]{display:flex;align-items:center;gap:7px}.right>[data-i]{justify-content:flex-end}td[data-i]::before{display:inline-block;vertical-align:-5px;margin-right:10px}
+label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:center;justify-content:center;gap:9px}button[data-i]::before{width:26px;height:26px;border-radius:8px;background-size:19px}
+.main[data-i]::before,.seg [aria-pressed=true][data-i]::before{background-color:transparent;background-size:23px}
+.seg button[data-i]{gap:6px;padding:0 4px}.seg button[data-i]::before{width:23px;height:23px;border-radius:7px;background-size:17px}.seg [aria-pressed=true][data-i]::before{background-size:20px}.seg.three button[data-i]{flex-direction:column;font-size:14px;letter-spacing:-.01em;gap:4px;padding:8px 2px 7px;line-height:1.2}
+#more[data-i]{justify-content:flex-start;gap:0;padding-left:14px}#more>span,#absopen>span{flex:1;text-align:center}#absopen[data-i]{justify-content:flex-start;gap:0;padding-left:14px}.drop[data-i]{padding-right:40px}
+.drop[data-i=plus]::before{background:center/24px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2410' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.8v8.4M7.8 12h8.4'/%3E%3C/svg%3E")}.drop[data-i=plus][aria-expanded=true]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2410' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M7.8 12h8.4'/%3E%3C/svg%3E")}
+.ico.o,.cap .tile.o{background:var(--black)}nav svg,nav [aria-current=page] svg{width:32px;height:32px;padding:5px;border-radius:9px;color:#fff;background:var(--blue)}nav [data-tab=dnevi] svg{background:var(--green)}nav [data-tab=meseci] svg{background:var(--black)}
+[data-i=back]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 5v5h5M5 10a8 8 0 1 1-.800 5'/%3E%3C/svg%3E")}[data-i=bin]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5h16M9 6.5V4h6v2.5M6.2 6.5l.9 13.5h9.8l.9-13.5M10 10.5v5.5M14 10.5v5.5'/%3E%3C/svg%3E")}[data-i=box]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.500 20.500V8L12 3.500 20.500 8v12.500M7.500 20.500V12h9v8.500M7.500 16.200h9'/%3E%3C/svg%3E")}[data-i=cal]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 2.8v4M16 2.8v4M8.8 15.2l2.3 2.2 4.2-4.2'/%3E%3C/svg%3E")}[data-i=calx]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 2.8v4M16 2.8v4M9.8 13.2l4.4 4.4M14.2 13.2l-4.4 4.4'/%3E%3C/svg%3E")}[data-i=case]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7.5' width='18' height='12' rx='2'/%3E%3Cpath d='M8.5 7.5V5.6c0-.9.7-1.6 1.6-1.6h3.8c.9 0 1.6.7 1.6 1.6v1.9M3 12.6h18M12 11.4v2.6'/%3E%3C/svg%3E")}[data-i=clock]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7v5l3.4 2'/%3E%3C/svg%3E")}[data-i=cup]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 9.5h12v5.5a4.5 4.5 0 0 1-4.5 4.5H9A4.5 4.5 0 0 1 4.5 15zM16.5 11h1.6a2.4 2.4 0 0 1 0 4.8h-1.8M8.3 3.5v2.8M12.6 3.5v2.8'/%3E%3C/svg%3E")}[data-i=down]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.500v11M7.500 10.500l4.500 4.500 4.500-4.500M4 19.500h16'/%3E%3C/svg%3E")}[data-i=fit]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6.500' width='18' height='11' rx='1.500'/%3E%3C/svg%3E")}[data-i=full]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E")}[data-i=gauge]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.2 17.5a9 9 0 1 1 15.6 0'/%3E%3Cpath d='M12 13.5l4-4.2'/%3E%3Ccircle cx='12' cy='13.5' r='1.3'/%3E%3C/svg%3E")}[data-i=hang]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.6 6.6a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.5v.7l8.2 5.3c1 .7.6 2.2-.7 2.2h-15c-1.300 0-1.700-1.500-.7-2.200L12 11'/%3E%3C/svg%3E")}[data-i=home]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8M12 12v5M9.5 14.5h5'/%3E%3C/svg%3E")}[data-i=in]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4.5M3.5 12h11M10.5 8l4 4-4 4'/%3E%3C/svg%3E")}[data-i=med]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.2 3.5h5.6v5.7h5.7v5.6h-5.7v5.7H9.2v-5.7H3.5V9.2h5.7z'/%3E%3C/svg%3E")}[data-i=none]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.500'/%3E%3Cpath d='M6 18L18 6'/%3E%3C/svg%3E")}[data-i=ok]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.8l5 5L19.5 7'/%3E%3C/svg%3E")}[data-i=out]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.5 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4.5M9.5 12h11M16.5 8l4 4-4 4'/%3E%3C/svg%3E")}[data-i=people]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.800'/%3E%3Cpath d='M4.500 20.500c.600-4 3.600-6.300 7.500-6.300s6.900 2.300 7.500 6.300'/%3E%3C/svg%3E")}[data-i=pic]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.500' width='18' height='15' rx='2'/%3E%3Ccircle cx='8.300' cy='9.600' r='1.600'/%3E%3Cpath d='M3.500 17.500l5-4.600 3.400 3 4-4.400 4.800 5'/%3E%3C/svg%3E")}[data-i=pm]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7.5h7M7.5 4v7M13 17.5h7M18.5 5.5l-13 13'/%3E%3C/svg%3E")}[data-i=sun]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3.9'/%3E%3Cpath d='M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7'/%3E%3C/svg%3E")}[data-i=swap]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4'/%3E%3C/svg%3E")}[data-i=trend]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 16.5l5.5-6 4 4 7-8M15.5 6.5H20V11'/%3E%3C/svg%3E")}[data-i=truck]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6h11.5v10.5H2.5zM14 9.5h4l3.5 3.6v3.4H14'/%3E%3Ccircle cx='7' cy='17.5' r='2'/%3E%3Ccircle cx='17.3' cy='17.5' r='2'/%3E%3C/svg%3E")}[data-i=tune]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M19 7h1M4 17h1M11 17h9'/%3E%3Ccircle cx='16' cy='7' r='2.8'/%3E%3Ccircle cx='8' cy='17' r='2.8'/%3E%3C/svg%3E")}[data-i=work]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4.500v11l8 0M8 15.500L4 8.500M8 4.500h5l3 7v4M19 4v14h3'/%3E%3Ccircle cx='8' cy='18.500' r='2'/%3E%3Ccircle cx='14.500' cy='18.500' r='2'/%3E%3C/svg%3E")}
+.seg.three button[data-i]{white-space:nowrap}.seg.three button[data-i][aria-pressed=true]{font-weight:600;letter-spacing:-.025em}.leave{align-items:center!important}
+[data-k=o]:not([aria-pressed=true])::before{box-shadow:inset 0 0 0 1px var(--ring)}.ico.o,nav [data-tab=meseci] svg{box-shadow:inset 0 0 0 1px var(--ring)}
 </style>
 </head>
 <body>
@@ -192,46 +213,46 @@ td:last-child{text-align:right;font-weight:650}
     <div class="mid"><h1 id="dayname"></h1><span class="soft" id="dayfull"></span><input type="date" id="date" aria-label="Izberi datum"></div>
     <button type="button" id="next" aria-label="Naslednji dan">›</button>
   </div>
-  <button type="button" class="wide" id="again" hidden>Dodaj na začetni zaslon</button>
+  <button type="button" class="wide" id="again" data-i="home" hidden>Dodaj na začetni zaslon</button>
   <div class="panel" id="first" hidden>
     <h2>Vpiši svoje stanje ur</h2>
     <p class="soft">Vpiši današnje končno stanje. Naslednji dnevi se bodo prištevali sami.</p>
-    <button type="button" class="wide" id="gosettings" style="margin-top:12px">Odpri nastavitve</button>
+    <button type="button" class="wide" id="gosettings" data-i="tune" style="margin-top:12px">Odpri nastavitve</button>
   </div>
   <form class="panel stack" id="form" novalidate autocomplete="off">
     <div id="work" class="stack">
-    <div><label for="moves" style="text-align:center">Produktivnost</label><input id="moves" placeholder="število premikov" inputmode="numeric" maxlength="5" aria-describedby="err"></div>
-    <button type="button" class="wide drop" id="more" aria-expanded="false" aria-controls="extra"><span>Dodaj transporte, ure, pavzo</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div><label for="moves" data-i="gauge" data-k="o" style="text-align:center">Produktivnost</label><input id="moves" placeholder="število premikov" inputmode="numeric" maxlength="5" aria-describedby="err"></div>
+    <button type="button" class="wide drop" id="more" data-i="plus" aria-expanded="false" aria-controls="extra"><span>Dodaj transporte, ure, pavzo</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div id="extra" class="stack" hidden>
       <div class="two">
-        <div><label for="trans">Ostali transporti (min)</label><input id="trans" inputmode="numeric" maxlength="4" placeholder="0" aria-describedby="err"></div>
-        <div><label for="reg">Pavza (min)</label><input id="reg" inputmode="numeric" maxlength="3" aria-describedby="err"></div>
+        <div><label for="trans" data-i="truck">Ostali transporti (min)</label><input id="trans" inputmode="numeric" maxlength="4" placeholder="0" aria-describedby="err"></div>
+        <div><label for="reg" data-i="cup" data-k="o">Pavza (min)</label><input id="reg" inputmode="numeric" maxlength="3" aria-describedby="err"></div>
       </div>
-      <div role="group" aria-labelledby="ovl"><span class="lab" id="ovl">Ure tega dne</span>
-        <div class="seg slide" id="mseg"><button type="button" id="mh" aria-pressed="true">Plus ali minus</button><button type="button" id="mt" aria-pressed="false">Prihod in odhod</button></div>
-        <div id="boxes"><div id="boxt" hidden><div class="two"><div><label for="tin">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="cover" id="tinc" aria-hidden="true"></span><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="cover" id="toutc" aria-hidden="true"></span><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
+      <div role="group" aria-labelledby="ovl"><span class="lab" id="ovl" data-i="clock">Ure tega dne</span>
+        <div class="seg slide" id="mseg"><button type="button" id="mh" data-i="pm" data-k="o" aria-pressed="true">Plus ali minus</button><button type="button" id="mt" data-i="swap" data-k="g" aria-pressed="false">Prihod in odhod</button></div>
+        <div id="boxes"><div id="boxt" hidden><div class="two"><div><label for="tin" data-i="in" data-k="g">Prihod</label><div class="clock"><input id="tin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="cover" id="tinc" aria-hidden="true"></span><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="tinp" aria-label="Izberi prihod s številčnico"></span></div></div><div><label for="tout" data-i="out" data-k="o">Odhod</label><div class="clock"><input id="tout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="cover" id="toutc" aria-hidden="true"></span><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="toutp" aria-label="Izberi odhod s številčnico"></span></div></div></div><div class="quick" id="quick" hidden role="group" aria-label="Hitri vnos urnika"></div></div>
         <p class="soft sum" id="tsum"></p>
         <div class="time" id="boxh"><button type="button" class="sign" id="ovs" data-neg="0">+ nadure</button>
         <input id="ovt" inputmode="numeric" maxlength="6" placeholder="hh:mm" aria-label="Ure in minute" aria-describedby="err"></div></div>
       </div>
-      <button type="button" class="wide drop" id="absopen" aria-expanded="false" aria-controls="absbox"><span>Vnesi odsotnosti</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" class="wide drop" id="absopen" data-i="calx" data-k="o" aria-expanded="false" aria-controls="absbox"><span>Vnesi odsotnosti</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div id="absbox" class="stack" hidden>
-        <div class="seg three" id="aseg" role="group" aria-label="Vrsta odsotnosti"><button type="button" data-abs="mid">Vmesni odhod</button><button type="button" data-abs="lv">Dopust</button><button type="button" data-abs="sick">Bolniška</button></div>
+        <div class="seg three" id="aseg" role="group" aria-label="Vrsta odsotnosti"><button type="button" data-abs="mid" data-i="out">Vmesni odhod</button><button type="button" data-abs="lv" data-i="sun" data-k="g">Dopust</button><button type="button" data-abs="sick" data-i="med" data-k="o">Bolniška</button></div>
         <div id="abs-mid">
-      <div class="two"><div><label for="vout">Vmesni odhod</label><div class="clock"><input id="vout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="voutp" aria-label="Izberi vmesni odhod s številčnico"></span></div></div><div><label for="vin">Vmesni prihod</label><div class="clock"><input id="vin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="vinp" aria-label="Izberi vmesni prihod s številčnico"></span></div></div></div>
+      <div class="two"><div><label for="vout" data-i="out" data-k="o">Vmesni odhod</label><div class="clock"><input id="vout" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="voutp" aria-label="Izberi vmesni odhod s številčnico"></span></div></div><div><label for="vin" data-i="in" data-k="g">Vmesni prihod</label><div class="clock"><input id="vin" inputmode="numeric" maxlength="5" placeholder="ura" aria-describedby="err"><span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="time" id="vinp" aria-label="Izberi vmesni prihod s številčnico"></span></div></div></div>
       <p class="soft sum" id="midsum"></p></div>
         <div id="abs-lv" class="stack" hidden>
-      <div class="two"><div><label for="lvfrom">Od</label><input type="date" class="datein" id="lvfrom" aria-describedby="lvsum"></div><div><label for="lvto">Do vključno</label><input type="date" class="datein" id="lvto" aria-describedby="lvsum"></div></div>
+      <div class="two"><div><label for="lvfrom" data-i="cal">Od</label><input type="date" class="datein" id="lvfrom" aria-describedby="lvsum"></div><div><label for="lvto" data-i="cal" data-k="g">Do vključno</label><input type="date" class="datein" id="lvto" aria-describedby="lvsum"></div></div>
       <p class="soft" id="lvsum"></p>
-      <button type="button" class="main" id="lvok">Potrdi dopust</button>
+      <button type="button" class="main" id="lvok" data-i="ok">Potrdi dopust</button>
         </div>
         <div id="abs-sick" class="stack" hidden>
-      <div id="skcur" class="stack" hidden><p class="soft" id="skcurt"></p><button type="button" class="wide danger" id="skdel">Odstrani bolniško tega dne</button></div>
-      <div><label for="skh">Ure na dan</label><input id="skh" inputmode="decimal" maxlength="5" aria-describedby="sksum"></div>
-      <div class="two"><div><label for="skfrom">Od</label><input type="date" class="datein" id="skfrom" aria-describedby="sksum"></div>
-      <div><label for="skto">Do vključno</label><input type="date" class="datein" id="skto" aria-describedby="sksum"></div></div>
+      <div id="skcur" class="stack" hidden><p class="soft" id="skcurt"></p><button type="button" class="wide danger" id="skdel" data-i="bin" data-k="o">Odstrani bolniško tega dne</button></div>
+      <div><label for="skh" data-i="clock">Ure na dan</label><input id="skh" inputmode="decimal" maxlength="5" aria-describedby="sksum"></div>
+      <div class="two"><div><label for="skfrom" data-i="cal">Od</label><input type="date" class="datein" id="skfrom" aria-describedby="sksum"></div>
+      <div><label for="skto" data-i="cal" data-k="g">Do vključno</label><input type="date" class="datein" id="skto" aria-describedby="sksum"></div></div>
       <p class="soft" id="sksum"></p>
-      <button type="button" class="main" id="skok">Potrdi bolniško</button>
+      <button type="button" class="main" id="skok" data-i="ok">Potrdi bolniško</button>
         </div>
       </div>
     </div>
@@ -239,18 +260,18 @@ td:last-child{text-align:right;font-weight:650}
       <div class="right soft" id="hours"></div></div>
     <p class="soft" id="free" hidden></p>
     <p class="err" id="err" role="alert"></p>
-    <button class="main" id="save">Shrani dan</button>
-    <button type="button" class="wide danger" id="del" hidden>Izbriši ta dan</button>
+    <button class="main" id="save" data-i="ok">Shrani dan</button>
+    <button type="button" class="wide danger" id="del" data-i="bin" data-k="o" hidden>Izbriši ta dan</button>
     </div>
-    <div id="off" class="stack" hidden><h2 id="offh">Dopust</h2><p class="soft" id="offp"></p><button type="button" class="wide danger" id="lvdel">Odstrani dopust</button></div>
+    <div id="off" class="stack" hidden><h2 id="offh">Dopust</h2><p class="soft" id="offp"></p><button type="button" class="wide danger" id="lvdel" data-i="bin" data-k="o">Odstrani dopust</button></div>
   </form>
   <div class="panel">
     <div class="two" style="align-items:start">
-      <div><p class="soft">Skupno povprečje</p><p class="num beam" id="avg">–</p></div>
-      <div class="right"><p class="soft">Stanje ur</p><p class="num" id="bal">–</p></div>
+      <div><p class="soft" data-i="trend" data-k="o">Skupno povprečje</p><p class="num beam" id="avg">–</p></div>
+      <div class="right"><p class="soft" data-i="clock">Stanje ur</p><p class="num" id="bal">–</p></div>
     </div>
     <p class="soft" id="atnote" style="margin-top:8px" hidden></p>
-    <p class="leave" id="leave" hidden><span class="soft">Stanje dopusta</span><b id="leaven"></b></p>
+    <p class="leave" id="leave" hidden><span class="soft" data-i="sun" data-k="g">Stanje dopusta</span><b id="leaven"></b></p>
     <div id="rack"></div>
   </div>
 </section>
@@ -259,51 +280,51 @@ td:last-child{text-align:right;font-weight:650}
 <section id="tab-nastavitve" hidden>
   <h1>Nastavitve</h1>
   <div class="panel fold" id="f-ure"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-ure"><svg class="ico b" viewBox="-4 -4 32 32" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/></svg><span>Vnesi stanje ur</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-ure" hidden><form class="stack" id="sform" novalidate autocomplete="off">
-    <div role="group" aria-labelledby="sbl"><span class="lab" id="sbl">Stanje (ure in minute)</span>
+    <div role="group" aria-labelledby="sbl"><span class="lab" id="sbl" data-i="clock">Stanje (ure in minute)</span>
       <div class="time"><button type="button" class="sign" id="sbs" data-neg="0">+ v dobrem</button>
       <input id="sbh" inputmode="numeric" maxlength="4" placeholder="ure" aria-label="Ure stanja" aria-describedby="serr"><b>:</b><input id="sbm" inputmode="numeric" maxlength="2" placeholder="min" aria-label="Minute stanja" aria-describedby="serr"></div>
-      <label for="sbd" style="margin-top:10px">Velja za konec dneva</label><input type="date" class="datein" id="sbd" aria-describedby="sbn serr">
+      <label for="sbd" data-i="cal" data-k="g" style="margin-top:10px">Velja za konec dneva</label><input type="date" class="datein" id="sbd" aria-describedby="sbn serr">
       <p class="soft" id="sbn" style="margin-top:6px"></p>
     </div>
     <p class="err" id="serr" role="alert"></p>
-    <button class="main">Shrani stanje ur</button>
+    <button class="main" data-i="ok">Shrani stanje ur</button>
   </form></div></div>
   <div class="panel fold" id="f-dopust"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-dopust"><svg class="ico g" viewBox="-4 -4 32 32" aria-hidden="true"><circle cx="12" cy="12" r="3.9"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Vnesi stanje dopusta</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-dopust" hidden><form class="stack" id="lform" novalidate autocomplete="off">
-    <div class="two"><div><label for="lv">Stari dopust (dni)</label><input id="lv" inputmode="decimal" maxlength="5" placeholder="lanski" aria-describedby="lerr lvn"></div>
-    <div><label for="lvnew">Novi dopust (dni)</label><input id="lvnew" inputmode="decimal" maxlength="5" placeholder="letošnji" aria-describedby="lerr lvn"></div></div>
-    <div><label for="lvd">Velja za konec dneva</label><input type="date" class="datein" id="lvd" aria-describedby="lvn lerr"></div>
+    <div class="two"><div><label for="lv" data-i="sun" data-k="o">Stari dopust (dni)</label><input id="lv" inputmode="decimal" maxlength="5" placeholder="lanski" aria-describedby="lerr lvn"></div>
+    <div><label for="lvnew" data-i="sun" data-k="g">Novi dopust (dni)</label><input id="lvnew" inputmode="decimal" maxlength="5" placeholder="letošnji" aria-describedby="lerr lvn"></div></div>
+    <div><label for="lvd" data-i="cal">Velja za konec dneva</label><input type="date" class="datein" id="lvd" aria-describedby="lvn lerr"></div>
     <p class="soft" id="lvn"></p>
     <p class="err" id="lerr" role="alert"></p>
-    <button class="main">Shrani stanje dopusta</button>
+    <button class="main" data-i="ok">Shrani stanje dopusta</button>
   </form></div></div>
-  <div class="panel fold" id="f-cas"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-cas"><svg class="ico b" viewBox="-4 -4 32 32" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8.5 7.5V5.6c0-.9.7-1.6 1.6-1.6h3.8c.9 0 1.6.7 1.6 1.6v1.9M3 12.6h18M12 11.4v2.6"/></svg><span>Delavnik, pavza, garderoba</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-cas" hidden><form class="stack" id="wform" novalidate autocomplete="off">
-    <div role="group" aria-labelledby="swl"><span class="lab" id="swl">Delavnik (ure in minute)</span>
+  <div class="panel fold" id="f-cas"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-cas"><svg class="ico o" viewBox="-4 -4 32 32" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8.5 7.5V5.6c0-.9.7-1.6 1.6-1.6h3.8c.9 0 1.6.7 1.6 1.6v1.9M3 12.6h18M12 11.4v2.6"/></svg><span>Delavnik, pavza, garderoba</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-cas" hidden><form class="stack" id="wform" novalidate autocomplete="off">
+    <div role="group" aria-labelledby="swl"><span class="lab" id="swl" data-i="case">Delavnik (ure in minute)</span>
       <div class="time"><input id="swh" inputmode="numeric" maxlength="2" aria-label="Ure delavnika" aria-describedby="werr"><b>:</b><input id="swm" inputmode="numeric" maxlength="2" aria-label="Minute delavnika" aria-describedby="werr"></div></div>
-    <div class="two"><div><label for="sp">Redna pavza (min)</label><input id="sp" inputmode="numeric" maxlength="3" aria-describedby="werr"></div>
-    <div><label for="sg">Garderoba (min)</label><input id="sg" inputmode="numeric" maxlength="3" aria-describedby="werr"></div></div>
+    <div class="two"><div><label for="sp" data-i="cup" data-k="o">Redna pavza (min)</label><input id="sp" inputmode="numeric" maxlength="3" aria-describedby="werr"></div>
+    <div><label for="sg" data-i="hang" data-k="g">Garderoba (min)</label><input id="sg" inputmode="numeric" maxlength="3" aria-describedby="werr"></div></div>
     <p class="soft">Sprememba preračuna tudi pretekle dni.</p>
     <p class="err" id="werr" role="alert"></p>
-    <button class="main">Shrani delavnik</button>
+    <button class="main" data-i="ok">Shrani delavnik</button>
   </form></div></div>
   <div class="panel fold" id="f-kopija"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-kopija"><svg class="ico g" viewBox="-4 -4 32 32" aria-hidden="true"><path d="M12 3l7.5 2.8v5.4c0 4.7-3.1 8-7.5 9.8-4.4-1.8-7.5-5.1-7.5-9.8V5.8z"/><path d="M8.6 11.8l2.4 2.4 4.4-4.6"/></svg><span>Varnostna kopija</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-kopija" hidden><div class="stack">
     <p class="soft">Vnosi so samo na tem telefonu. Če ga izgubiš ali pobrišeš podatke brskalnika, jih dobiš nazaj le iz kopije.</p>
     <p class="soft" id="last"></p>
-    <button type="button" class="wide" id="export">Shrani kopijo</button>
-    <button type="button" class="wide" id="import">Obnovi iz kopije</button>
+    <button type="button" class="wide" id="export" data-i="down" data-k="g">Shrani kopijo</button>
+    <button type="button" class="wide" id="import" data-i="back">Obnovi iz kopije</button>
     <input type="file" id="file" accept=".json,application/json" hidden aria-label="Datoteka s kopijo">
     <p class="err" id="berr" role="alert"></p>
   </div></div></div>
   <div class="panel fold" id="f-ozadje"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-ozadje"><svg class="ico b" viewBox="-4 -4 32 32" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.3" cy="9.6" r="1.6"/><path d="M3.5 17.5l5-4.6 3.4 3 4-4.4 4.8 5"/></svg><span><span id="bgl">Ozadje</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-ozadje" hidden><div class="stack">
-    <div class="seg three" role="group" aria-labelledby="bgl"><button type="button" data-bg="racks">Skladišče</button><button type="button" data-bg="photo">Moja slika</button><button type="button" data-bg="none">Brez</button></div>
+    <div class="seg three" role="group" aria-labelledby="bgl"><button type="button" data-bg="racks" data-i="box" data-k="o">Skladišče</button><button type="button" data-bg="photo" data-i="pic" data-k="g">Moja slika</button><button type="button" data-bg="none" data-i="none">Brez</button></div>
     <div id="own" class="stack" hidden>
-      <div class="seg" role="group" aria-label="Prikaz slike" style="margin:0"><button type="button" data-fit="whole">Cela slika</button><button type="button" data-fit="fill">Čez cel zaslon</button></div>
-      <button type="button" class="wide" id="newphoto">Zamenjaj sliko</button>
+      <div class="seg" role="group" aria-label="Prikaz slike" style="margin:0"><button type="button" data-fit="whole" data-i="fit" data-k="g">Cela slika</button><button type="button" data-fit="fill" data-i="full" data-k="o">Čez cel zaslon</button></div>
+      <button type="button" class="wide" id="newphoto" data-i="pic">Zamenjaj sliko</button>
     </div>
     <input type="file" id="photo" accept="image/*" hidden aria-label="Slika za ozadje">
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 47 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 49 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -567,6 +588,8 @@ const days=v=>{const n=Math.abs(v)%100;return String(v).replace('.',',').replace
 // meseci: ob prihodu na zavihek je odprt tekoči mesec (ali zadnji pred njim), drugi se odprejo na tap
 let monthsOpen=null,monthKeys=[];
 function nowMonth(){const t=today().slice(0,7);return monthKeys.find(k=>k<=t)??monthKeys[monthKeys.length-1]}
+const ROWI={'Premiki': ['work', 'o'], 'Dejansko delo': ['case', 'b'], 'Skupna prisotnost': ['people', 'g'], 'Dnevi s premiki': ['cal', 'g'], 'Ostali transporti': ['truck', 'b'], 'Sprememba stanja ur': ['pm', 'o'], 'Koriščenje ur': ['out', 'o'], 'Stanje ur': ['clock', 'b'], 'Dopust': ['sun', 'g'], 'Bolniška': ['med', 'o']};
+function monthIcon(){const i=document.querySelector('nav [data-tab=meseci] svg').cloneNode(true);i.setAttribute('class','ico o');i.setAttribute('viewBox','-4 -4 32 32');return i}
 function render(){
   const rows=compute(db),z=rows[rows.length-1],w=rows.filter(x=>x.avg!==null).pop();
   $('avg').textContent=w?f1(w.avg):'–';$('bal').textContent=hm(z?z.bal:db.settings.start);rack(rows);
@@ -590,9 +613,9 @@ function render(){
   for(const k of ks){const q=mo[k],id='m-'+k,p=el('div','panel fold'),h=el('h2'),hd=el('button','fh'),fb=el('div','fb'),t=el('table'),tb=el('tbody'),o=monthsOpen.has(k);
     p.id='f-'+id;fb.id='fb-'+id;fb.hidden=!o;hd.type='button';hd.setAttribute('aria-expanded',o);hd.setAttribute('aria-controls',fb.id);
     const rt=el('span','mr');rt.append(el('b','num',f1(q.M?q.P*60/q.M:null)),el('span','soft','na uro'));
-    hd.append(el('span','',cap(MON[+k.slice(5)-1])+' '+k.slice(0,4)),rt,document.querySelector('#f-ure .chev').cloneNode(true));
+    hd.append(monthIcon(),el('span','',cap(MON[+k.slice(5)-1])+' '+k.slice(0,4)),rt,document.querySelector('#f-ure .chev').cloneNode(true));
     hd.onclick=()=>{const w=hd.getAttribute('aria-expanded')!=='true';monthsOpen[w?'add':'delete'](k);foldTo(id,w)};
-    for(const[a,b]of[['Premiki',q.P],['Dejansko delo',hm(q.M)],['Skupna prisotnost',hm(q.att)],['Dnevi s premiki',q.c],['Ostali transporti',hm(q.o)],['Sprememba stanja ur',(q.n>0?'+':'')+hm(q.n)],['Koriščenje ur',hm(q.used)],['Stanje ur',hm(q.bal)],...(q.v?[['Dopust',days(q.v)]]:[]),...(q.sk?[['Bolniška',hm(q.sk)]]:[])]){const tr=el('tr');tr.append(el('td','soft',a),el('td','',String(b)));tb.append(tr)}
+    for(const[a,b]of[['Premiki',q.P],['Dejansko delo',hm(q.M)],['Skupna prisotnost',hm(q.att)],['Dnevi s premiki',q.c],['Ostali transporti',hm(q.o)],['Sprememba stanja ur',(q.n>0?'+':'')+hm(q.n)],['Koriščenje ur',hm(q.used)],['Stanje ur',hm(q.bal)],...(q.v?[['Dopust',days(q.v)]]:[]),...(q.sk?[['Bolniška',hm(q.sk)]]:[])]){const tr=el('tr'),td=el('td','soft',a),ic=ROWI[a];td.dataset.i=ic[0];td.dataset.k=ic[1];tr.append(td,el('td','',String(b)));tb.append(tr)}
     t.append(tb);const bx=el('div','stack');bx.append(t);fb.append(bx);h.append(hd);p.append(h,fb);M.append(p)}
   const s=db.settings;writeTime('sb',s.start);writeTime('sw',s.shift);$('sp').value=s.pause;$('sg').value=s.ward;
   const lf=leaveLeft(db);$('lv').value=s.leave===null?'':String(s.leave).replace('.',',');$('lvnew').value=s.leaveNew===null?'':String(s.leaveNew).replace('.',',');$('leave').hidden=lf===null;{const q=leaveParts(db);$('leave').firstElementChild.textContent='Stanje dopusta'+(q&&s.leaveNew!==null&&q.old>0?' (stari: '+days(q.old)+')':'')}$('leaven').textContent=lf===null?'':days(lf);$('lvd').value=s.leaveAt??(lf===null?today():'');pickedL=false;noteLeave();
@@ -874,7 +897,7 @@ function paint(){
   if(u){const im=new Image();im.onload=()=>$('whole').style.setProperty('--ratio',im.naturalHeight/im.naturalWidth);im.src=u}
   if(u)$('bg').style.backgroundImage='url("'+u+'")';else $('bg').removeAttribute('style');
   document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===k));
-  const w=k==='photo'?mem.get('.fit')==='whole':k==='racks'&&mem.get('.fit0')==='whole';$('own').hidden=k==='none';$('newphoto').hidden=k!=='photo';$('bg').classList.toggle('dim',w);
+  const w=k==='photo'?mem.get('.fit')==='whole':k==='racks'&&mem.get('.fit0')==='whole';$('own').hidden=k==='none';$('newphoto').hidden=k!=='photo';$('bg').classList.toggle('dim',w);document.body.classList.toggle('pic',!!u);
   $('whole').hidden=!w;$('whole').style.backgroundImage=w?'url("'+u+'")':'';
   document.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fit==='whole')===w));
   return own;
@@ -943,7 +966,7 @@ const TABS=['vnos','dnevi','meseci','nastavitve'];
       sec.hidden=false;if(i===cur)mm.style.transform=`translateY(${-y}px)`;mm.append(sec);
       const nv=nav.cloneNode(true);nv.querySelectorAll('button').forEach(q=>q.dataset.tab===n?q.setAttribute('aria-current','page'):q.removeAttribute('aria-current'));
       m.append(mm,nv);b.append(m,shade);b.onclick=e=>{e.stopPropagation();if(!d?.moved)choose(i)};x.append(b);
-      const c=el('div','cap'),t=el('span','tile '+(i%2?'g':'b')),l=el('span','',n[0].toUpperCase()+n.slice(1));t.append(nav.querySelector(`[data-tab=${n}] svg`).cloneNode(true));c.append(t,l);x.append(c);
+      const c=el('div','cap'),t=el('span','tile '+'bgob'[i]),l=el('span','',n[0].toUpperCase()+n.slice(1));t.append(nav.querySelector(`[data-tab=${n}] svg`).cloneNode(true));c.append(t,l);x.append(c);
       return{b,shade,c,l}});
     x.onclick=()=>{if(!d?.moved)close()};document.body.append(x);
     o={x,cards,cur,focus:cur,pos:cur,p:0,W,H,top:(H-H*K)/2+16};
