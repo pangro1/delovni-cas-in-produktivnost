@@ -181,22 +181,6 @@ nav button:focus-visible{outline-offset:-3px}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 td{padding:7px 0;border-top:1px solid var(--line)}
 td:last-child{text-align:right;font-weight:650}
-.panel,.month .list,.month h2,#ver,#days .list{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav{background:transparent!important}
-/* napisi neposredno na sliki: črne (v temnem bele) krepkejše črke s sijem; na enobarvni podlagi ostanejo običajni */
-:root{--halo:#fff;--i:#17212d;--s:#35414d;--l:#d3ccbc}
-@media(prefers-color-scheme:dark){:root{--halo:#05090e;--i:#eef2f6;--s:#bac6d2;--l:#384757}}
-.pic main,.pic .mini{--ink:#000;--soft:#000;--beam-text:#7a2b00;--bad:#8a0f08;--line:#00000059;color:var(--ink);font-weight:600;text-shadow:0 0 1px var(--halo),0 0 2px var(--halo),0 0 2px var(--halo),0 0 4px var(--halo),0 0 4px var(--halo),0 0 7px var(--halo),0 0 10px var(--halo),0 0 14px var(--halo)}
-@media(prefers-color-scheme:dark){.pic main,.pic .mini{--ink:#fff;--soft:#fff;--beam-text:#ffab73;--bad:#ffb0a9;--line:#ffffff59}}
-.pic main button,.pic .mini button{text-shadow:inherit}
-.pic #days .list{font-weight:500}
-.pic main h2 button>svg:last-child{filter:drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 3px var(--halo))}
-.tag{background:color-mix(in srgb,var(--c) 30%,var(--halo))}
-.pic main :is(input,select,.clock,.pick,.quick,.tag,.main,#more,[aria-pressed=true],.dayhead,section>h1),.pic .mini :is(input,select,.clock,.pick,.tag,.main,.dayhead,h1),.pic main .quick button{--ink:var(--i);--soft:var(--s);--line:var(--l);text-shadow:none}
-.pic main :is(input,select,.quick,.dayhead){color:var(--ink);font-weight:400}
-.pic main #moves:not(:placeholder-shown){font-weight:700}
-.pic main section>h1{color:var(--ink)}
-.pic nav{--ink:#000;--soft:#000}
-@media(prefers-color-scheme:dark){.pic nav{--ink:#fff;--soft:#dfe6ed}}
 </style>
 </head>
 <body>
@@ -319,7 +303,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 45 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 47 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -890,7 +874,7 @@ function paint(){
   if(u){const im=new Image();im.onload=()=>$('whole').style.setProperty('--ratio',im.naturalHeight/im.naturalWidth);im.src=u}
   if(u)$('bg').style.backgroundImage='url("'+u+'")';else $('bg').removeAttribute('style');
   document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===k));
-  const w=k==='photo'?mem.get('.fit')==='whole':k==='racks'&&mem.get('.fit0')==='whole';$('own').hidden=k==='none';$('newphoto').hidden=k!=='photo';$('bg').classList.toggle('dim',w);document.body.classList.toggle('pic',!!u);
+  const w=k==='photo'?mem.get('.fit')==='whole':k==='racks'&&mem.get('.fit0')==='whole';$('own').hidden=k==='none';$('newphoto').hidden=k!=='photo';$('bg').classList.toggle('dim',w);
   $('whole').hidden=!w;$('whole').style.backgroundImage=w?'url("'+u+'")':'';
   document.querySelectorAll('[data-fit]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.fit==='whole')===w));
   return own;
