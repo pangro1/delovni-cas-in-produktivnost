@@ -181,7 +181,18 @@ nav button:focus-visible{outline-offset:-3px}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 td{padding:7px 0;border-top:1px solid var(--line)}
 td:last-child{text-align:right;font-weight:650}
-.panel,.month .list,.month h2,#ver,#days .list{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav{background:transparent!important}</style>
+.panel,.month .list,.month h2,#ver,#days .list{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav{background:transparent!important}
+/* napisi brez podlage: črne (v temnem bele) krepkejše črke s sijem */
+:root{--halo:#fff;--soft:#000;--ink:#000;--beam-text:#7a2b00;--bad:#8a0f08;--line:#00000059}
+@media(prefers-color-scheme:dark){:root{--halo:#05090e;--soft:#fff;--ink:#fff;--beam-text:#ffab73;--bad:#ffb0a9;--line:#ffffff59}}
+main,nav,.mini{font-weight:600;text-shadow:0 0 1px var(--halo),0 0 2px var(--halo),0 0 2px var(--halo),0 0 4px var(--halo),0 0 4px var(--halo),0 0 7px var(--halo),0 0 10px var(--halo),0 0 14px var(--halo)}
+main button,nav button,.mini button{text-shadow:inherit}
+#days .list{font-weight:500}.tag{background:color-mix(in srgb,var(--c) 30%,var(--halo))}
+main input,main select,main .main,main [aria-pressed=true],main .quick,main .quick button,main .tag,.mini .tag,.mini .main,#more{text-shadow:none!important}
+nav svg,main h2 button>svg:last-child{filter:drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 3px var(--halo))}
+::placeholder{color:#5b6672;font-weight:400}
+@media(prefers-color-scheme:dark){::placeholder{color:#9fadba}}
+</style>
 </head>
 <body>
 <div id="bg"></div><div id="whole" hidden></div><div id="fade"></div>
@@ -303,7 +314,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 43 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 44 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
