@@ -1,5 +1,5 @@
 // Najprej splet (da pridejo popravki), brez povezave pa shranjena kopija.
-const CACHE='premiki-app-44', FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','ozadje2.jpg'];
+const CACHE='premiki-app-45', FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','ozadje2.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('premiki-app-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

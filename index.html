@@ -101,9 +101,9 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .slide::before{transition:transform .38s cubic-bezier(.3,.7,.3,1),border-radius .38s}
 .chev{transition:transform .35s}
 .slide button{transition:color .25s,border-color .25s}
-.quick{animation:show .2s ease-out;perspective:600px}
-.quick button{transform-origin:top;animation:fold .5s cubic-bezier(.3,.7,.3,1) both}
-.quick button+button{animation-delay:.38s}
+.quick{animation:show .1s ease-out;perspective:600px}
+.quick button{transform-origin:top;animation:fold .2s cubic-bezier(.3,.7,.3,1) both}
+.quick button+button{animation-delay:.07s}
 .quick.going,.quick.going button{animation:none}
 @keyframes show{from{opacity:0}}
 @keyframes fold{from{height:0;min-height:0;opacity:0;transform:rotateX(-85deg)}55%{opacity:1}to{height:52px;min-height:52px;transform:none}}
@@ -352,7 +352,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 51 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 52 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -777,9 +777,9 @@ function foldOffer(){
   const q=$('quick');document.querySelectorAll('.going').forEach(e=>e.remove());
   if(!q.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const c=q.cloneNode(true),h=[...q.children].map(b=>b.offsetHeight);c.removeAttribute('id');c.classList.add('going');c.inert=true;c.setAttribute('aria-hidden','true');
-  q.after(c);const n=c.children.length,gap=n>2?Math.min(170,420/(n-1)):170;
-  [...c.children].forEach((b,i)=>b.animate([{height:h[i]+'px',minHeight:0,opacity:1,transform:'none'},{opacity:1,offset:.45},{height:0,minHeight:0,opacity:0,transform:'rotateX(-85deg)'}],{duration:300,delay:(n-1-i)*gap,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}));
-  c.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:300+(n-1)*gap,fill:'forwards'}).onfinish=()=>c.remove();
+  q.after(c);const n=c.children.length,gap=Math.min(50,120/(n-1||1));
+  [...c.children].forEach((b,i)=>b.animate([{height:h[i]+'px',minHeight:0,opacity:1,transform:'none'},{opacity:1,offset:.45},{height:0,minHeight:0,opacity:0,transform:'rotateX(-85deg)'}],{duration:150,delay:(n-1-i)*gap,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}));
+  c.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:150+(n-1)*gap,fill:'forwards'}).onfinish=()=>c.remove();
 }
 function offer(o){if(!SHIFTS.length)o=false;const was=!$('quick').hidden;if(was&&!o){foldOffer();document.querySelector('main').style.marginBottom=''}else if(o)document.querySelectorAll('.going').forEach(e=>e.remove());$('quick').hidden=!o;if(o&&!was)for(const t of[0,450])setTimeout(reveal,t)} // drugič, ko je tipkovnica že odprta
 function reveal(){ // ponudba ne sme biti pod spodnjim menijem ali tipkovnico
@@ -810,7 +810,7 @@ $('boxt').addEventListener('keydown',e=>{if(e.key==='Escape')offer(false)});
 function applyShifts(){ // gumbi v ponudbi; ob vsakem prikazu se uskladijo z nastavitvami
   const w=(db.settings.shifts??SHIFT0).map(t=>t.map(t5));if(JSON.stringify(w)===JSON.stringify(SHIFTS)&&$('quick').children.length===w.length)return;
   SHIFTS=w;const q=$('quick');q.hidden=true;q.textContent='';
-  w.forEach(([a,z],i)=>{const b=el('button','',a+'–'+z);b.type='button';if(w.length>2)b.style.animationDelay=i*Math.min(.38,.8/(w.length-1))+'s';
+  w.forEach(([a,z],i)=>{const b=el('button','',a+'–'+z);b.type='button';if(w.length>2)b.style.animationDelay=i*Math.min(.07,.2/(w.length-1))+'s';
     b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview();document.activeElement?.blur();rest()};q.append(b)});
   covers(true);preview()}
 /* ---------- termini v nastavitvah ---------- */
