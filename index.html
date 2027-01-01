@@ -281,7 +281,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 34 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 35 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -773,10 +773,28 @@ function countdown(){
   waiting=setInterval(show,500);show()}
 // Android: povezava odpre Chrome; če ga ni, se vrne sem z oznako in ponudi privzeti brskalnik
 const toChrome=any=>'intent://'+HERE.replace(/^https?:\/\//,'')+'?namesti#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;'+(any?'':'package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(HERE+'#brez-chroma')+';')+'end';
+// Android po namestitvi: 1 = se namešča, 2 = nameščeno, 3 = odpiranje ni uspelo (stran se je spet odprla v brskalniku)
+let inst=0,tried=false;
+const CAME=/[?&]odpri\b/.test(location.search);if(CAME)history.replaceState(null,'',HERE);
+const toApp=()=>'intent://'+HERE.replace(/^https?:\/\//,'')+'?odpri#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+const onPhone=async()=>{try{return(await navigator.getInstalledRelatedApps()).length>0}catch{return false}};
+function openApp(){location.href=toApp();setTimeout(()=>{if(!document.hidden&&inst===2){inst=3;guide()}},2500)}
+async function installed(){ // dogodek pride, še preden je ikona na telefonu, zato počaka nanjo
+  if(inst)return;inst=1;guide();$('install').hidden=false;$('install').scrollTop=0;
+  const t=Date.now(),can='getInstalledRelatedApps'in navigator;
+  while(Date.now()-t<(can?30000:10000)&&!(await onPhone()))await new Promise(k=>setTimeout(k,1000));
+  inst=2;guide();if(!tried&&!dirty&&!$('install').hidden){tried=true;openApp()}
+}
 const SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.8L16 7M7.5 10.5H5.5v10h13v-10h-2"/></svg>';
 function guide(){
   const steps=a=>{$('ins').innerHTML=a.map(x=>'<li>'+x+'</li>').join('')},go=(t,f)=>{$('ingo').hidden=!t;$('ingo').textContent=t||'';$('ingo').onclick=f||null;$('insaf').hidden=true};
   $('inor').textContent='';$('incopy').hidden=!INAPP;$('hideinstall').textContent=INAPP?'Samo poglej tukaj':'Nadaljuj brez ikone';
+  if(inst&&!INAPP){
+    $('inh').textContent=inst===1?'Moje ure se nameščajo …':'Moje ure so na telefonu';
+    $('inp').textContent=inst===1?'Počakaj nekaj sekund, da se pokaže ikona.':'Od zdaj jih odpiraj z ikone, ne v brskalniku.';
+    go(inst===1?'':'Odpri Moje ure',openApp);$('hideinstall').textContent='Ostani v brskalniku';
+    if(inst===3)$('inor').textContent='Če se aplikacija ne odpre:';
+    steps(inst===3?['Pojdi na začetni zaslon telefona.','Tapni ikono <b>Moje ure</b>. Če je tam ni, jo poišči med vsemi aplikacijami.']:[]);return}
   if(INAPP){
     const late=()=>setTimeout(()=>{if(!document.hidden)$('inor').textContent=IOS?'Se ni odprlo? Chrome morda ni nameščen ali pa je aplikacija gumb zadržala. Poskusi drugi gumb ali spodnja koraka.':'Se ni odprlo? Uporabi spodnja koraka.'},1500);
     const name=NOCHROME?'v brskalniku':'v Chromu';
@@ -789,7 +807,7 @@ function guide(){
   }else{
     $('inh').textContent='Dodaj Moje ure na začetni zaslon';
     $('inp').textContent='Potem vpisuj vedno v aplikaciji z ikone. Vnosi iz brskalnika se vanjo ne prenesejo vedno.';
-    if(ask){go('Dodaj na začetni zaslon',async()=>{const q=ask;ask=null;q.prompt();const c=await q.userChoice.catch(()=>null);if(c?.outcome==='accepted')closeGuide();else{since=Date.now();guide()}});steps([]);return}
+    if(ask){go('Dodaj na začetni zaslon',async()=>{const q=ask;ask=null;q.prompt();const c=await q.userChoice.catch(()=>null);if(c?.outcome==='accepted')installed();else{since=Date.now();guide()}});steps([]);return}
     go();
     if(CHROME&&!failed){go('Dodaj na začetni zaslon',countdown);if(waiting)countdown();$('inor').textContent='Hitreje, brez čakanja:'}
     if(failed)$('inor').textContent='Chrome okna ni ponudil. Morda je ikona že na telefonu, sicer jo dodaj tako:';
@@ -803,7 +821,7 @@ $('again').onclick=()=>{guide();$('install').hidden=false;$('install').scrollTop
 $('incopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(HERE+'?namesti');ok=true}catch{const t=el('textarea');t.value=HERE+'?namesti';$('install').append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
   toast(ok?'Povezava je kopirana. Prilepi jo v '+(IOS?'Safari':'brskalnik')+'.':'Kopiranje ni uspelo. Uporabi meni v kotu.')};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;failed=false;clearInterval(waiting);waiting=0;if(!$('install').hidden)guide()});
-addEventListener('appinstalled',()=>{if(!$('install').hidden)closeGuide();toast('Moje ure so na začetnem zaslonu. Odpri jih z ikone.')});
+addEventListener('appinstalled',()=>{if(DROID&&!alone){installed();return}if(!$('install').hidden)closeGuide();toast('Moje ure so na začetnem zaslonu. Odpri jih z ikone.')});
 $('export').onclick=async()=>{
   $('berr').textContent='';
   if(blocked){$('berr').textContent=NOSAVE;return}
@@ -880,6 +898,8 @@ const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalo
 let hint=null;try{hint=sessionStorage.getItem(KEY+'.hint')}catch{} // le za ta obisk: ob novem odprtju povezave se vodič spet pokaže
 guide();$('again').hidden=alone||!matchMedia('(pointer:coarse)').matches; // v brskalniku je pot do ikone vedno na voljo
 $('install').hidden=alone||!INAPP&&!SENT&&!!hint||!matchMedia('(pointer:coarse)').matches;
+if(DROID&&!INAPP&&!alone)(async()=>{ // že nameščeno: namesto namestitve ponudi odpiranje
+  if(!CAME&&!(await onPhone()))return;if(inst)return;inst=CAME?3:2;$('again').textContent='Odpri aplikacijo Moje ure';guide();if(CAME)$('install').hidden=false})();
 if(INAPP&&DROID&&!alone&&!NOCHROME){ // enkrat poskusi sam, šele ko je stran v celoti naložena
   const out=()=>setTimeout(()=>{try{if(sessionStorage.getItem(KEY+'.out'))return;sessionStorage.setItem(KEY+'.out','1')}catch{return}location.href=toChrome()},400);
   if(document.readyState==='complete')out();else addEventListener('load',out);
