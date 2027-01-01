@@ -15,10 +15,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;--see:64%;--veil:.2;--glass:blur(16px) saturate(1.2) brightness(1.25);
---floor:#e9edf2;--panel:#fff;--ink:#17212d;--soft:#35414d;--line:#cbd3dc;--blue:#3c8bf4;--on-blue:#fff;--bar:#6f93c6;--beam:#d9560b;--beam-text:#a83f04;--bad:#b3261e;--field:#fff;--green:#65c466;--on-green:#0b2410;--nav:84px;--r:12px;--R:18px;--sick:#9a63d8}
+:root{color-scheme:light dark;--see:76%;--veil:.2;--glass:blur(16px) saturate(1.2) brightness(1.25);--btn:#fff;
+--floor:#e9edf2;--panel:#bdc4ce;--ink:#17212d;--soft:#2a3541;--line:#98a2b1;--blue:#3c8bf4;--on-blue:#fff;--bar:#5f86bd;--beam:#b84a04;--beam-text:#8a3200;--bad:#95170f;--field:#fff;--green:#65c466;--on-green:#0b2410;--nav:84px;--r:12px;--R:18px;--sick:#9a63d8}
 @media(prefers-color-scheme:dark){:root{
---see:58%;--veil:.45;--glass:blur(16px) brightness(.55);--floor:#121a24;--panel:#1b2632;--ink:#eef2f6;--soft:#bac6d2;--line:#384757;--blue:#3c8bf4;--on-blue:#fff;--bar:#54799f;--beam:#ff8a45;--beam-text:#ff9d63;--bad:#ff9a92;--field:#121a24;--green:#65c466;--on-green:#0b2410}}
+--see:58%;--veil:.45;--glass:blur(16px) brightness(.55);--btn:#1b2632;--floor:#121a24;--panel:#1b2632;--ink:#eef2f6;--soft:#bac6d2;--line:#384757;--blue:#3c8bf4;--on-blue:#fff;--bar:#54799f;--beam:#ff8a45;--beam-text:#ff9d63;--bad:#ff9a92;--field:#121a24;--green:#65c466;--on-green:#0b2410}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -133,7 +133,7 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .panel,.month .list,.month h2,#ver,#days .list{background:color-mix(in srgb,var(--panel) var(--see),transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
 nav{background:color-mix(in srgb,var(--panel) 80%,transparent)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
 .mini nav{background:var(--panel)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-.panel button:not(.main,[aria-pressed=true]),.dayhead button{background:color-mix(in srgb,var(--panel) 45%,transparent)}
+.panel button:not(.main,[aria-pressed=true]),.dayhead button{background:color-mix(in srgb,var(--btn) 45%,transparent)}
 .panel .quick button:not([aria-pressed=true]){background:var(--panel)}
 }
 .list{list-style:none;margin:8px 0 0;padding:0;background:var(--panel);border-radius:var(--R);overflow:hidden}
@@ -303,7 +303,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 39 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 40 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
