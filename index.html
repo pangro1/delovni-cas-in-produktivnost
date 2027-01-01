@@ -33,7 +33,7 @@ html{background:var(--floor)}
 .month h2,#ver{color:var(--ink);background:var(--panel);border-radius:6px;padding:4px 12px;width:fit-content}
 #ver{margin:16px auto 0}
 body{margin:0;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-main{overflow-x:clip;touch-action:pan-y;max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
+main,.mm{overflow-x:clip;touch-action:pan-y;max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
 h1,h2,p{margin:0}
 h1{font-size:24px;line-height:1.25;font-weight:700}
 h2{font-size:17px;font-weight:650}
@@ -59,7 +59,8 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .ico{flex:none;width:34px;height:34px;border-radius:9px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ico.b{background:var(--blue)}.ico.g{background:var(--green)}
 .chev{margin-left:auto;flex:none;width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mr+.chev{margin-left:0}
-.fh[aria-expanded=true] .chev{transform:rotate(180deg)}
+.drop{position:relative;padding:0 46px}.drop .chev{position:absolute;right:14px;top:50%;margin-top:-11px;stroke:currentColor}
+.drop[aria-expanded=true] .chev,.fh[aria-expanded=true] .chev{transform:rotate(180deg)}
 .mr{margin-left:auto;text-align:right;line-height:1.15;padding:8px 0}.mr .soft{display:block;font-weight:400}
 .fb>.stack{padding:2px 16px 16px}
 .main:disabled{opacity:.5}
@@ -139,6 +140,17 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .row b{font-size:20px;font-weight:700;text-align:right}
 .row .soft:last-child{text-align:right}
 .month h2{margin-top:22px}
+#over{position:fixed;inset:0;z-index:3;overflow:hidden;touch-action:none;background:color-mix(in srgb,var(--floor) 45%,#0b1016)}
+#over .grid{position:absolute;inset:0;display:grid;grid-template-columns:auto auto;gap:18px 16px;place-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.card{display:block;border:0;background:none;padding:0;min-height:0;border-radius:16px;color:#fff;transform-origin:0 0;text-align:center}
+.card .win{display:block;position:relative;overflow:hidden;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45);background:var(--floor)}
+.card:focus-visible{outline:none}.card:focus-visible .win,.card.now .win{outline:3px solid var(--beam);outline-offset:0}
+.card .cap{display:block;font-size:15px;font-weight:600;padding-top:7px;line-height:1.3}
+.mini{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:var(--floor);color:var(--ink);text-align:left;pointer-events:none}
+.mini .panel,.mini .list,.mini button,.mini h2{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.mini .panel{background:var(--panel)}
+nav::before{content:'';position:absolute;left:50%;top:7px;width:30px;height:4px;margin-left:-15px;border-radius:2px;background:var(--soft);opacity:.4}
+nav{touch-action:none}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
 nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{border:0;border-radius:0;background:none;padding:0 1px 3px;height:calc(var(--nav) - 1px);font-size:clamp(14px,4.2vw,17px);line-height:1.3;color:var(--soft);border-top:4px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
@@ -179,7 +191,7 @@ td:last-child{text-align:right;font-weight:650}
   <form class="panel stack" id="form" novalidate autocomplete="off">
     <div id="work" class="stack">
     <div><label for="moves" style="text-align:center">Produktivnost</label><input id="moves" placeholder="število premikov" inputmode="numeric" maxlength="5" aria-describedby="err"></div>
-    <button type="button" class="wide" id="more" aria-expanded="false" aria-controls="extra">Dodaj transporte, ure, pavzo</button>
+    <button type="button" class="wide drop" id="more" aria-expanded="false" aria-controls="extra"><span>Dodaj transporte, ure, pavzo</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div id="extra" class="stack" hidden>
       <div class="two">
         <div><label for="trans">Ostali transporti (min)</label><input id="trans" inputmode="numeric" maxlength="4" placeholder="0" aria-describedby="err"></div>
@@ -192,7 +204,7 @@ td:last-child{text-align:right;font-weight:650}
         <div class="time" id="boxh"><button type="button" class="sign" id="ovs" data-neg="0">+ nadure</button>
         <input id="ovt" inputmode="numeric" maxlength="6" placeholder="hh:mm" aria-label="Ure in minute" aria-describedby="err"></div></div>
       </div>
-      <button type="button" class="wide" id="absopen" aria-expanded="false" aria-controls="absbox">Vnesi odsotnosti</button>
+      <button type="button" class="wide drop" id="absopen" aria-expanded="false" aria-controls="absbox"><span>Vnesi odsotnosti</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div id="absbox" class="stack" hidden>
         <div class="seg three" id="aseg" role="group" aria-label="Vrsta odsotnosti"><button type="button" data-abs="mid">Vmesni odhod</button><button type="button" data-abs="lv">Dopust</button><button type="button" data-abs="sick">Bolniška</button></div>
         <div id="abs-mid">
@@ -281,7 +293,7 @@ td:last-child{text-align:right;font-weight:650}
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 35 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 36 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -488,9 +500,9 @@ function foldExtra(o){
   const main=x.animate([{...now,...clip},{...(o?full:none),...clip}],{...t,fill:o?'none':'forwards'});
   folding=[main];
   if(o)[...x.children].forEach((e,i)=>folding.push(e.animate([{opacity:0,transform:'translateY(-18px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*140,easing:t.easing,fill:'backwards'})));
-  else{$('more').setAttribute('aria-expanded',false);$('more').textContent='Dodaj transporte, ure, pavzo';main.onfinish=()=>openExtra(false)}
+  else{$('more').setAttribute('aria-expanded',false);$('more').firstElementChild.textContent='Dodaj transporte, ure, pavzo';main.onfinish=()=>openExtra(false)}
 }
-function openExtra(o){folding.forEach(a=>a.cancel());folding=[];$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Skrij dodatke':'Dodaj transporte, ure, pavzo'}
+function openExtra(o){folding.forEach(a=>a.cancel());folding=[];$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);$('more').firstElementChild.textContent=o?'Skrij dodatke':'Dodaj transporte, ure, pavzo'}
 function preview(){
   const at=db.settings.at;$('atnote').hidden=!at||cur>at;$('atnote').textContent=at?'Stanje je vneseno za konec dneva '+dlong(at)+', zato ga ta dan ne spremeni.':'';
   const r=readForm(),d=r.d;
@@ -701,7 +713,7 @@ let absNow='mid';
 function pickAbs(k){absNow=k;for(const q of['mid','lv','sick'])$('abs-'+q).hidden=q!==k;document.querySelectorAll('[data-abs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.abs===k))}
 document.querySelectorAll('[data-abs]').forEach(b=>b.onclick=()=>{const k=b.dataset.abs;if(k===absNow)return;const x=$('absbox'),h=x.offsetHeight;document.activeElement?.blur();pickAbs(k);
   if(x.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const o={duration:320,easing:'cubic-bezier(.3,.7,.3,1)'};x.animate([{height:h+'px',clipPath:'inset(0 -6px)'},{height:x.offsetHeight+'px',clipPath:'inset(0 -6px)'}],o);$('abs-'+k).animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],o)}});
-function boxLabel(k,o){const b=$(BOX[k][1]);b.setAttribute('aria-expanded',o);b.textContent=BOX[k][o?3:2]}
+function boxLabel(k,o){const b=$(BOX[k][1]);b.setAttribute('aria-expanded',o);b.firstElementChild.textContent=BOX[k][o?3:2]}
 function setBox(k,o){boxing[k]?.cancel();boxing[k]=null;const x=$(BOX[k][0]);if(o&&x.hidden){let w=cur;while(freeDay(w))w=shiftDay(w,1);for(const i of['lvfrom','lvto','skfrom','skto'])$(i).value=w;$('skh').value=hm(db.settings.shift);leaveSum();sickSum()}x.hidden=!o;boxLabel(k,o)}
 function glideBox(k,o){
   const x=$(BOX[k][0]),calm=!x.animate||matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -873,7 +885,7 @@ const TABS=['vnos','dnevi','meseci','nastavitve'];
   const drop=()=>{if(g?.on){const e=g.e,x=e.style.transform;e.style.transform='';if(!calm()&&e.animate)e.animate([{transform:x},{transform:'none'}],{duration:220,easing:'ease-out'})}g=null};
   addEventListener('touchstart',e=>{
     if(busy)return;if(e.touches.length>1){drop();return}
-    const t=e.touches[0];if(t.clientX<22||t.clientX>innerWidth-22||e.target.closest?.('.quick,#install')||e.target===document.activeElement&&e.target.matches('input'))return; // rob je sistemska gesta
+    const t=e.touches[0];if(t.clientX<22||t.clientX>innerWidth-22||e.target.closest?.('.quick,#install,#over')||e.target===document.activeElement&&e.target.matches('input'))return; // rob je sistemska gesta
     const i=now();g={x:t.clientX,y:t.clientY,t:e.timeStamp,i,e:$('tab-'+TABS[i]),d:0,on:false}},{passive:true});
   addEventListener('touchmove',e=>{
     if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
@@ -889,6 +901,40 @@ const TABS=['vnos','dnevi','meseci','nastavitve'];
     a.onfinish=()=>{old.style.transform='';rest();tab(to);busy=false;
       $('tab-'+to).animate([{transform:`translateX(${-s*w*.6}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.7,.2,1)'})}});
   addEventListener('touchcancel',drop);
+}
+// pregled zavihkov: podrsljaj navzgor po spodnjem meniju skrči stran v kartico in pokaže vse štiri
+{let o=null,g=null;const nav=document.querySelector('nav');const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,now=()=>TABS.find(n=>!$('tab-'+n).hidden),T=s=>({duration:s,easing:'cubic-bezier(.25,.8,.25,1)',fill:'forwards'});
+  function build(){
+    const W=innerWidth,H=innerHeight,cur=now(),y=scrollY,cw=Math.min((W-48)/2,((H-130)/2-34)*W/H),k=cw/W,x=el('div'),grid=el('div','grid');
+    x.id='over';x.setAttribute('role','dialog');x.setAttribute('aria-modal','true');x.setAttribute('aria-label','Izberi zavihek');
+    const cards=TABS.map(n=>{const b=el('button','card'+(n===cur?' now':'')),win=el('span','win'),m=el('div','mini'),mm=el('div','mm'),sec=$('tab-'+n).cloneNode(true);
+      b.type='button';b.dataset.go=n;win.style.cssText=`width:${cw}px;height:${H*k}px`;m.style.cssText=`width:${W}px;height:${H}px;transform:scale(${k})`;m.inert=true;m.setAttribute('aria-hidden','true');
+      for(const i of['whole','fade'])if($(i)&&!$(i).hidden)m.append($(i).cloneNode(true));
+      if(n!==cur&&n!=='vnos')sec.querySelectorAll('.fb').forEach(f=>{const open=n==='meseci'&&f.id==='fb-m-'+nowMonth();f.hidden=!open;f.parentNode.querySelector('.fh').setAttribute('aria-expanded',open)});
+      sec.hidden=false;if(n===cur)mm.style.transform=`translateY(${-y}px)`;mm.append(sec);const nv=nav.cloneNode(true);nv.querySelectorAll('button').forEach(q=>q.dataset.tab===n?q.setAttribute('aria-current','page'):q.removeAttribute('aria-current'));m.append(mm,nv);win.append(m);b.append(win,el('span','cap',n[0].toUpperCase()+n.slice(1)));b.onclick=e=>{e.stopPropagation();choose(n)};grid.append(b);return b});
+    x.append(grid);document.body.append(x);x.onclick=()=>close();
+    o={x,cards,cur,rect:cards.map(c=>c.getBoundingClientRect()),p:0};
+    x.addEventListener('touchstart',e=>{o.y0=e.touches[0].clientY},{passive:true});x.addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-o?.y0>70)close()});
+  }
+  // p: 0 = izbrana kartica čez cel zaslon, 1 = vse na svojem mestu
+  const big=(r,p)=>`translate(${-r.left*(1-p)}px,${-r.top*(1-p)}px) scale(${1+(innerWidth/r.width-1)*(1-p)})`;
+  function state(n,p){return o.cards.map((c,i)=>TABS[i]===n?{transform:big(o.rect[i],p),opacity:1}:{transform:`scale(${.86+.14*p})`,opacity:p})}
+  function put(p){o.p=p;state(o.cur,p).forEach((s,i)=>Object.assign(o.cards[i].style,s,{zIndex:TABS[i]===o.cur?1:0}))}
+  function play(n,from,to,ms,done){if(calm()||!o.x.animate){done();return}
+    const a=state(n,from),b=state(n,to);let last;o.cards.forEach((c,i)=>{c.style.zIndex=TABS[i]===n?1:0;last=c.animate([a[i],b[i]],T(ms))});last.onfinish=done}
+  function open(){const from=o.p;play(o.cur,from,1,300,()=>{if(!o)return;put(1);o.cards.forEach(c=>{c.getAnimations?.().forEach(a=>a.cancel());c.style.transform='';c.style.opacity=''});o.ready=true;o.cards[TABS.indexOf(o.cur)].focus({preventScroll:true})});
+    try{history.pushState({over:1},'')}catch{}}
+  function gone(){const x=o?.x;o=null;x?.remove()}
+  function close(back=true){if(!o||o.end)return;o.end=true;if(back&&history.state?.over)history.back();play(o.cur,o.p,0,240,gone)}
+  function choose(n){if(!o||o.end)return;o.end=true;if(history.state?.over)history.back();if(n!==o.cur){rest();tab(n)}play(n,1,0,260,gone)}
+  addEventListener('popstate',()=>{if(o&&!o.end)close(false)});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&o)close()});
+  nav.addEventListener('touchstart',e=>{if(o||e.touches.length>1){return}const t=e.touches[0];g={x:t.clientX,y:t.clientY,t:e.timeStamp,d:0}},{passive:true});
+  nav.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],up=g.y-t.clientY,dx=Math.abs(t.clientX-g.x);
+    if(!o){if(dx>12&&dx>up){g=null;return}if(up<12)return;document.activeElement?.blur();rest();build()}
+    if(e.cancelable)e.preventDefault();g.d=up;if(!calm())put(Math.max(0,Math.min(1,up/(innerHeight*.42))))},{passive:false});
+  const end=e=>{if(!g)return;const q=g;g=null;if(!o)return;const fast=e.timeStamp-q.t<350&&q.d>40;if(e.type==='touchend'&&(fast||q.d>innerHeight*.14))open();else close()};
+  nav.addEventListener('touchend',end);nav.addEventListener('touchcancel',end);
 }
 document.addEventListener('visibilitychange',()=>{const t=today();if(!document.hidden&&t!==seen){if(!dirty&&cur===seen)showDay(t);seen=t;render()}});
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
