@@ -218,6 +218,10 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
 #sheet .in{overflow-y:auto;overscroll-behavior:contain;padding:0 0 calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #sheet .in>p{padding:12px 16px}#sheet ul{list-style:none;margin:0;padding:0}#sheet li{border-bottom:1px solid var(--line)}
 #sheet .row .soft{grid-column:1/-1;text-align:left;line-height:1.4}#sheet .row b{white-space:nowrap}
+/* termini v nastavitvah */
+.term{display:grid;grid-template-columns:1fr auto 1fr 48px;align-items:center;gap:8px}.term+.term{margin-top:10px}.term input{text-align:center;padding:0 4px}.term .rm{padding:0;min-height:50px;display:grid;place-items:center}
+.termh{grid-template-columns:1fr auto 1fr 48px;display:grid;gap:8px;margin-bottom:4px}.termh label,.termh span{margin:0}
+[data-i=add]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.8v8.4M7.8 12h8.4'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -322,6 +326,14 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
     <p class="err" id="werr" role="alert"></p>
     <button class="main" data-i="ok">Shrani delavnik</button>
   </form></div></div>
+  <div class="panel fold" id="f-termini"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-termini"><svg class="ico b" viewBox="-4 -4 32 32" aria-hidden="true"><path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/></svg><span>Termini prihoda in odhoda</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-termini" hidden><form class="stack" id="tform" novalidate autocomplete="off">
+    <p class="soft">Termini, ki se ponavljajo. Ponudijo se v meniju, ko pri vnosu tapneš Prihod ali Odhod.</p>
+    <div id="termbox"><div class="termh" id="termh"><span class="soft" data-i="in" data-k="g">Prihod</span><span style="width:.6em"></span><span class="soft" data-i="out" data-k="o">Odhod</span><span></span></div><div id="terms"></div></div>
+    <p class="soft" id="termnone" hidden>Brez terminov. Pri vnosu se takoj odpre tipkovnica.</p>
+    <button type="button" class="wide" id="termadd" data-i="add" data-k="g">Dodaj termin</button>
+    <p class="err" id="terr" role="alert"></p>
+    <button class="main" data-i="ok">Shrani termine</button>
+  </form></div></div>
   <div class="panel fold" id="f-kopija"><h2><button type="button" class="fh" aria-expanded="false" aria-controls="fb-kopija"><svg class="ico g" viewBox="-4 -4 32 32" aria-hidden="true"><path d="M12 3l7.5 2.8v5.4c0 4.7-3.1 8-7.5 9.8-4.4-1.8-7.5-5.1-7.5-9.8V5.8z"/><path d="M8.6 11.8l2.4 2.4 4.4-4.6"/></svg><span>Varnostna kopija</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="fb" id="fb-kopija" hidden><div class="stack">
     <p class="soft">Vnosi so samo na tem telefonu. Če ga izgubiš ali pobrišeš podatke brskalnika, jih dobiš nazaj le iz kopije.</p>
     <p class="soft" id="last"></p>
@@ -340,7 +352,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 50 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 51 (1. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -361,7 +373,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
 <script>
 'use strict';
 const KEY='premiki.v1', $=id=>document.getElementById(id);
-const DEF={start:0,at:null,leave:null,leaveNew:null,leaveAt:null,shift:480,pause:40,ward:5,set:false,mode:'h'};
+const DEF={start:0,at:null,leave:null,leaveNew:null,leaveAt:null,shift:480,pause:40,ward:5,set:false,mode:'h',shifts:null};
 let mode='h',db={v:1,settings:{...DEF},days:{},backup:null}, cur=today(), dirty=false, blocked=false;
 
 /* ---------- izračun: vse v celih minutah ---------- */
@@ -435,6 +447,7 @@ function clean(j){
   const s=j.settings;
   if(!span(s.start,599999)||!whole(s.shift,1440)||!whole(s.pause,999)||!whole(s.ward,999)||base(s)<=0)bad();
   if(s.at!=null&&!goodDay(s.at)||s.leave!=null&&!goodLeave(s.leave)||s.leaveNew!=null&&!goodLeave(s.leaveNew)||s.leaveAt!=null&&!goodDay(s.leaveAt))bad();
+  if(s.shifts!=null&&!(Array.isArray(s.shifts)&&s.shifts.length<=MAXT&&s.shifts.every(t=>Array.isArray(t)&&t.length===2&&whole(t[0],1439)&&whole(t[1],1439)&&t[0]!==t[1])))bad();
   const days={};
   for(const[k,d]of Object.entries(j.days)){
     if(!goodDay(k)||!d||typeof d!=='object')bad();
@@ -448,7 +461,7 @@ function clean(j){
     if(d.s){if(!whole(d.s,1440))bad();days[k].s=d.s}
     if(d.e!==undefined||d.i!==undefined){if(!whole(d.e,1439)||!whole(d.i,1439)||!away(d))bad();days[k].e=d.e;days[k].i=d.i}
   }
-  return{v:1,settings:{start:s.start,at:s.at??null,leave:s.leave??null,leaveNew:s.leaveNew??null,leaveAt:s.leaveAt??null,shift:s.shift,pause:s.pause,ward:s.ward,set:!!s.set,mode:s.mode==='t'?'t':'h'},days,backup:typeof j.backup==='string'?j.backup:null};
+  return{v:1,settings:{start:s.start,at:s.at??null,leave:s.leave??null,leaveNew:s.leaveNew??null,leaveAt:s.leaveAt??null,shift:s.shift,pause:s.pause,ward:s.ward,set:!!s.set,mode:s.mode==='t'?'t':'h',shifts:s.shifts?s.shifts.map(t=>[t[0],t[1]]):null},days,backup:typeof j.backup==='string'?j.backup:null};
 }
 function load(){
   let raw=null;
@@ -503,7 +516,7 @@ function readForm(){
   if(d.p!==null&&mins(d,db.settings)<=0)return{e:'Odbitki so daljši od delovnega časa. Preveri minute in ure.',at:'trans'};
   return{d};
 }
-const SHIFTS=[['05:45','13:40'],['13:40','21:35']]; // urnika za hitri vnos
+const SHIFT0=[[345,820],[820,1295]],MAXT=6;let SHIFTS=[]; // termini za hitri vnos; brez svojih veljata ta dva
 function tval(id){ // 545, 0545, 5:45 in 5.45 so 5:45; samo 6 je 6:00; prazno je null, napačno NaN
   const t=$(id).value.trim();if(!t)return null;
   const m=t.match(/^(\d{1,2})[:.,]?(\d{2})$/)||t.match(/^(\d{1,2})()$/);if(!m)return NaN;
@@ -521,7 +534,7 @@ const ALLT=['tin','tout','vout','vin'];
 function manualHours(){$('tin').value='';$('tout').value='';auto=false} // ročni plus/minus zamenja časa
 const sign=n=>(n>0?'+':'')+hm(n), t5=m=>hm(m).padStart(5,'0');
 // razdelki v Nastavitvah: odprt je največ eden, ob vrnitvi na zavihek so vsi zaprti
-const FOLDS=['ure','dopust','cas','kopija','ozadje'],moving={};
+const FOLDS=['ure','dopust','cas','termini','kopija','ozadje'],moving={};
 function setFold(k,o){(moving[k]||[]).forEach(a=>a.cancel());moving[k]=[];$('fb-'+k).hidden=!o;$('f-'+k).querySelector('.fh').setAttribute('aria-expanded',o)}
 function foldTo(k,o){
   const x=$('fb-'+k);if(o&&FOLDS.includes(k))for(const q of FOLDS)if(q!==k&&!$('fb-'+q).hidden)foldTo(q,false);
@@ -607,6 +620,7 @@ function nowMonth(){const t=today().slice(0,7);return monthKeys.find(k=>k<=t)??m
 const ROWI={'Premiki': ['work', 'o'], 'Dejansko delo': ['case', 'b'], 'Skupna prisotnost': ['people', 'g'], 'Dnevi s premiki': ['cal', 'g'], 'Ostali transporti': ['truck', 'b'], 'Sprememba stanja ur': ['pm', 'o'], 'Koriščenje ur': ['out', 'o'], 'Stanje ur': ['clock', 'b'], 'Dopust': ['sun', 'g'], 'Bolniška': ['med', 'o']};
 function monthIcon(){const i=document.querySelector('nav [data-tab=meseci] svg').cloneNode(true);i.setAttribute('class','ico o');i.setAttribute('viewBox','-4 -4 32 32');return i}
 function render(){
+  applyShifts();showTerms();
   const rows=compute(db),z=rows[rows.length-1],w=rows.filter(x=>x.avg!==null).pop();
   $('avg').textContent=w?f1(w.avg):'–';$('bal').textContent=hm(z?z.bal:db.settings.start);rack(rows);
   const D=$('days');D.textContent='';
@@ -763,21 +777,22 @@ function foldOffer(){
   const q=$('quick');document.querySelectorAll('.going').forEach(e=>e.remove());
   if(!q.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const c=q.cloneNode(true),h=[...q.children].map(b=>b.offsetHeight);c.removeAttribute('id');c.classList.add('going');c.inert=true;c.setAttribute('aria-hidden','true');
-  q.after(c);const n=c.children.length;
-  [...c.children].forEach((b,i)=>b.animate([{height:h[i]+'px',minHeight:0,opacity:1,transform:'none'},{opacity:1,offset:.45},{height:0,minHeight:0,opacity:0,transform:'rotateX(-85deg)'}],{duration:300,delay:(n-1-i)*170,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}));
-  c.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:300+(n-1)*170,fill:'forwards'}).onfinish=()=>c.remove();
+  q.after(c);const n=c.children.length,gap=n>2?Math.min(170,420/(n-1)):170;
+  [...c.children].forEach((b,i)=>b.animate([{height:h[i]+'px',minHeight:0,opacity:1,transform:'none'},{opacity:1,offset:.45},{height:0,minHeight:0,opacity:0,transform:'rotateX(-85deg)'}],{duration:300,delay:(n-1-i)*gap,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}));
+  c.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:300+(n-1)*gap,fill:'forwards'}).onfinish=()=>c.remove();
 }
-function offer(o){const was=!$('quick').hidden;if(was&&!o)foldOffer();else if(o)document.querySelectorAll('.going').forEach(e=>e.remove());$('quick').hidden=!o;if(o&&!was)for(const t of[0,450])setTimeout(reveal,t)} // drugič, ko je tipkovnica že odprta
+function offer(o){if(!SHIFTS.length)o=false;const was=!$('quick').hidden;if(was&&!o){foldOffer();document.querySelector('main').style.marginBottom=''}else if(o)document.querySelectorAll('.going').forEach(e=>e.remove());$('quick').hidden=!o;if(o&&!was)for(const t of[0,450])setTimeout(reveal,t)} // drugič, ko je tipkovnica že odprta
 function reveal(){ // ponudba ne sme biti pod spodnjim menijem ali tipkovnico
   if($('quick').hidden)return;
-  const v=window.visualViewport,h=v?v.offsetTop+v.height:innerHeight,by=$('quick').getBoundingClientRect().top+110+12+document.querySelector('nav').offsetHeight-h;
+  const v=window.visualViewport,h=v?v.offsetTop+v.height:innerHeight,by=$('quick').getBoundingClientRect().top+SHIFTS.length*53+16+document.querySelector('nav').offsetHeight-h;
+  const e=document.scrollingElement,room=e.scrollHeight-innerHeight-scrollY;if(by>room)document.querySelector('main').style.marginBottom=Math.ceil(by-room)+'px';
   if(by>0)scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 const using=()=>['tin','tout'].includes(document.activeElement?.id)||$('quick').contains(document.activeElement);
 // polji pokriva prozoren pokrov: prvi tap zadene pokrov in odpre samo ponudbo, pokrov izgine,
 // zato je drugi tap navaden tap v polje in telefon sam odpre tipkovnico. Ko polji nista več v uporabi, se pokrova vrneta.
 const TIMES=['tin','tout'];
-function covers(o,at){for(const i of TIMES){$(i+'c').hidden=!o||i===at;$(i).parentNode.classList.toggle('on',i===at)}}
+function covers(o,at){if(!SHIFTS.length)o=false;for(const i of TIMES){$(i+'c').hidden=!o||i===at;$(i).parentNode.classList.toggle('on',i===at)}}
 function rest(){offer(false);covers(true)}
 function openAt(i){document.activeElement?.blur();covers(true,i);$('quick').classList.toggle('right',i==='tout');offer(true)}
 const closeSoon=()=>setTimeout(()=>{if(using()||!$('quick').hidden&&document.activeElement===document.body)return;rest()},150);
@@ -792,8 +807,32 @@ $('boxt').addEventListener('focusin',e=>{
   else if(!$('quick').contains(e.target))rest()});
 $('boxt').addEventListener('focusout',closeSoon);
 $('boxt').addEventListener('keydown',e=>{if(e.key==='Escape')offer(false)});
-for(const[a,z]of SHIFTS){const b=el('button','',a+'–'+z);b.type='button';
-  b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview();document.activeElement?.blur();rest()};$('quick').append(b)}
+function applyShifts(){ // gumbi v ponudbi; ob vsakem prikazu se uskladijo z nastavitvami
+  const w=(db.settings.shifts??SHIFT0).map(t=>t.map(t5));if(JSON.stringify(w)===JSON.stringify(SHIFTS)&&$('quick').children.length===w.length)return;
+  SHIFTS=w;const q=$('quick');q.hidden=true;q.textContent='';
+  w.forEach(([a,z],i)=>{const b=el('button','',a+'–'+z);b.type='button';if(w.length>2)b.style.animationDelay=i*Math.min(.38,.8/(w.length-1))+'s';
+    b.onclick=()=>{$('tin').value=a;$('tout').value=z;syncTimes();dirty=true;$('err').textContent='';preview();document.activeElement?.blur();rest()};q.append(b)});
+  covers(true);preview()}
+/* ---------- termini v nastavitvah ---------- */
+function termTime(t){t=t.trim().replace(/[.,]/,':');const m=/^(\d{1,2})(?::(\d{2}))?$/.exec(t)||/^(\d{1,2})(\d{2})$/.exec(t);if(!m||+m[1]>23||+(m[2]??0)>59)return NaN;return +m[1]*60+ +(m[2]??0)}
+function termState(){const n=$('terms').children.length;$('termbox').hidden=!n;$('termnone').hidden=n>0;$('termadd').hidden=n>=MAXT}
+function termRow(a='',z=''){
+  const w=el('div','term'),x=el('button','rm');
+  const mk=(v,l)=>{const i=el('input');i.inputMode='numeric';i.maxLength=5;i.placeholder='ura';i.value=v;i.setAttribute('aria-label',l);i.setAttribute('aria-describedby','terr');
+    i.oninput=()=>{if(/^\d{4}$/.test(i.value))i.value=i.value.slice(0,2)+':'+i.value.slice(2);$('terr').textContent=''};
+    i.onchange=()=>{const m=termTime(i.value);if(!isNaN(m))i.value=t5(m)};i.onfocus=()=>setTimeout(()=>{if(document.activeElement===i)i.select()});return i};
+  x.type='button';x.dataset.i='bin';x.dataset.k='o';x.setAttribute('aria-label','Odstrani termin');
+  x.onclick=()=>{w.remove();$('terr').textContent='';termState()};
+  w.append(mk(a,'Prihod'),el('span','','–'),mk(z,'Odhod'),x);$('terms').append(w);return w}
+function showTerms(){$('terms').textContent='';for(const t of db.settings.shifts??SHIFT0)termRow(t5(t[0]),t5(t[1]));$('terr').textContent='';termState()}
+$('termadd').onclick=()=>{const w=termRow();termState();w.firstChild.focus()};
+$('tform').onsubmit=e=>{e.preventDefault();const out=[];
+  for(const w of[...$('terms').children]){const[a,z]=w.querySelectorAll('input');if(!a.value.trim()&&!z.value.trim())continue; // prazna vrstica se izpusti
+    const t=[termTime(a.value),termTime(z.value)],k=isNaN(t[0])?a:isNaN(t[1])||t[0]===t[1]?z:null;
+    if(k){$('terr').textContent=t[0]===t[1]?'Prihod in odhod ne smeta biti enaka.':'Vpiši uro, npr. 05:45 ali 0545.';k.focus();return}
+    if(out.some(q=>q[0]===t[0]&&q[1]===t[1])){$('terr').textContent='Termin '+t5(t[0])+'–'+t5(t[1])+' je vpisan dvakrat.';a.focus();return}
+    out.push(t)}
+  saveSettings({shifts:out},'terr',out.length?'Termini so shranjeni.':'Termini so odstranjeni.','termini')};
 $('ovt').onfocus=()=>setTimeout(()=>$('ovt').select()); // nova številka zamenja staro
 $('ovt').onchange=()=>{if(raw.length===1)putHours(raw+'00');preview()}; // samo 8 je 08:00
 for(const i of['vout','vin'])$(i).addEventListener('focus',()=>setTimeout(()=>{if(document.activeElement===$(i))$(i).select()}));
