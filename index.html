@@ -224,9 +224,6 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
 [data-i=add]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.8v8.4M7.8 12h8.4'/%3E%3C/svg%3E")}
 /* cilj: potrebni premiki na uro do želenega povprečja */
 [data-i=goal]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.7'/%3E%3Ccircle cx='12' cy='12' r='4.6'/%3E%3Ccircle cx='12' cy='12' r='.8'/%3E%3C/svg%3E")}
-#goal{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 10px;text-align:left;padding:9px 30px 9px 12px;position:relative}
-#goal::before{grid-row:1/3}#goal b{font-size:19px;white-space:nowrap}#goal small{font-size:14px;line-height:1.3;color:var(--soft)}#goal #goalt{grid-column:2}#goal #goalv{grid-column:3;text-align:right}#goal #goals{grid-column:2/-1}
-#goal::after{content:'';position:absolute;right:15px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.7}
 #goalf{padding:14px 16px 0}#goalr{border-top:1px solid var(--line);padding-top:12px}#goalr .big{line-height:1.1}#goalr table td{padding:7px 0}#goalr p+p{margin-top:8px}
 #sheet .box{max-height:min(82vh,760px,100%)}
 #avgl{white-space:nowrap}
@@ -288,7 +285,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
       <div class="right soft" id="hours"></div></div>
     <p class="soft" id="free" hidden></p>
     <p class="err" id="err" role="alert"></p>
-    <button type="button" class="wide" id="goal" data-i="goal" aria-haspopup="dialog"><span id="goalt"></span><b id="goalv"></b><small id="goals"></small></button>
+    <button type="button" class="wide" id="goal" data-i="goal" aria-haspopup="dialog">Nastavi cilj meseca</button>
     <button class="main" id="save" data-i="ok">Shrani dan</button>
     <button type="button" class="wide danger" id="del" data-i="bin" data-k="o" hidden>Izbriši ta dan</button>
     </div>
@@ -360,7 +357,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 55 (2. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 56 (2. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -758,11 +755,7 @@ function goalPlan(t){
   return{avg,n,R,to,need,up:need===null?null:Math.max(0,Math.ceil(need*100-1e-6)/100),best,hit:need===null?0:all.filter(x=>x.r>=need-1e-9).length,all:all.length,top:best===null||!R?null:(P*60+best*R)/(M+R)}}
 const workdays=n=>n+' '+(n%100===1?'delovni dan':n%100===2?'delovna dneva':n%100===3||n%100===4?'delovni dnevi':'delovnih dni');
 const dm=k=>{const d=toDate(k);return d.getDate()+'. '+(d.getMonth()+1)+'.'};
-function showGoal(){const t=db.settings.goal;$('goals').textContent=$('goalv').textContent='';
-  if(!t){$('goalt').textContent='Nastavi cilj meseca';$('goals').textContent='Koliko na uro še potrebuješ';return}
-  const p=goalPlan(t);$('goalt').textContent='Cilj '+f1(t);
-  if(p.need===null){$('goals').textContent='Ta mesec ni več delovnih dni, povprečje je '+f1(p.avg);return}
-  $('goalv').textContent=p.need<=0?'dosežen':f1(p.up)+' na uro';$('goals').textContent='Še '+workdays(p.n)+' do '+dm(p.to)}
+function showGoal(){$('goal').textContent=db.settings.goal?'Preveri cilj meseca':'Nastavi cilj meseca'} // številke so samo v oknu
 $('goal').onclick=()=>{if(sheet)return;const q=db.settings.goal,now=toDate(today());
   openSheet(['goal','b'],'Cilj meseca','Povprečje za '+MON[now.getMonth()]+' '+now.getFullYear(),'',inn=>{
     const f=el('form','stack');f.id='goalf';f.noValidate=true;f.autocomplete='off';
