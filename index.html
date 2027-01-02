@@ -126,7 +126,7 @@ label,.lab{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 .right{text-align:right}
 .num{font-size:27px;line-height:1.2;font-weight:700}
 .beam{color:var(--beam-text)}
-.rack{display:block;width:100%;height:auto;margin-top:12px}
+#rack:not(:empty){border-top:1px solid var(--line);margin-top:12px;padding-top:2px}.rack{display:block;width:100%;height:auto;margin-top:12px}
 #form{position:relative;z-index:1}
 .ghost{color:var(--soft);opacity:.6}
 @supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) and (color:color-mix(in srgb,red,blue)){
@@ -352,7 +352,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 52 (1. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 53 (2. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -603,15 +603,18 @@ function go(k){if(k===cur){$('date').value=cur;return true}
 /* ---------- prikazi ---------- */
 function rack(rows){
   const box=$('rack');box.textContent='';
-  const w=rows.filter(x=>x.r!==null).slice(-14);if(w.length<2)return;
-  const avg=w[w.length-1].avg,max=Math.max(avg,...w.map(x=>x.r))*1.08||1,W=340,H=104,g=W/14;
+  const w=rows.filter(x=>x.r!==null).slice(-31);if(w.length<2)return; // zadnjih 31 dni s premiki
+  const avg=w[w.length-1].avg,max=Math.max(...w.flatMap(x=>[x.avg,x.r]))*1.08||1,W=340,H=104,g=W/Math.max(14,w.length),gap=g>20?4:g>14?3:2;
   const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('class','rack');s.setAttribute('role','img');
   s.setAttribute('aria-label','Zadnji vneseni dnevi na uro: '+w.map(x=>dshort(x.k)+' '+f1(x.r)).join('; ')+'. Skupno povprečje '+f1(avg)+'.');
   const r=(x,y,a,b,c)=>{const e=document.createElementNS(ns,'rect');for(const[k,v]of Object.entries({x,y,width:a,height:b,fill:c}))e.setAttribute(k,v);s.append(e)};
-  w.forEach((x,i)=>{const h=x.r/max*H;r(i*g+2,H-h,g-4,h,x.k===cur?'var(--blue)':'var(--bar)')});
-  r(0,H-avg/max*H-1.5,W,3,'var(--beam)');
-  box.append(s,el('p','soft','Stolpci so zadnji vneseni dnevi, črta je skupno povprečje.'));
+  w.forEach((x,i)=>{const h=x.r/max*H;r(i*g+gap/2,H-h,g-gap,h,x.k===cur?'var(--blue)':'var(--bar)')});
+  // tekoče povprečje: pri vsakem dnevu povprečje vseh dni do vključno njega
+  const at=w.map((x,i)=>[i*g+g/2,H-x.avg/max*H]),mk=(n,o)=>{const e=document.createElementNS(ns,n);for(const k in o)e.setAttribute(k,o[k]);s.append(e)};
+  const line=(c,b)=>mk('polyline',{points:at.map(q=>q.map(v=>v.toFixed(1)).join()).join(' '),fill:'none',stroke:c,'stroke-width':b,'stroke-linejoin':'round','stroke-linecap':'round'});
+  line('var(--panel)',5.5);line('var(--beam)',3);const e=at[at.length-1];mk('circle',{cx:e[0],cy:e[1],r:4.5,fill:'var(--beam)',stroke:'var(--panel)','stroke-width':1.5});
+  box.append(s,el('p','soft','Stolpci: zadnji dnevi s premiki ('+w.length+'). Črta: kumulativno (tekoče) povprečje.'));
 }
 const days=v=>{const n=Math.abs(v)%100;return String(v).replace('.',',').replace('-','−')+' '+(v%1?'dneva':n===1?'dan':n===2?'dneva':n===3||n===4?'dnevi':'dni')};
 // meseci: ob prihodu na zavihek je odprt tekoči mesec (ali zadnji pred njim), drugi se odprejo na tap
