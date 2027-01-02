@@ -222,6 +222,13 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
 .term{display:grid;grid-template-columns:1fr auto 1fr 48px;align-items:center;gap:8px}.term+.term{margin-top:10px}.term input{text-align:center;padding:0 4px}.term .rm{padding:0;min-height:50px;display:grid;place-items:center}
 .termh{grid-template-columns:1fr auto 1fr 48px;display:grid;gap:8px;margin-bottom:4px}.termh label,.termh span{margin:0}
 [data-i=add]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.8v8.4M7.8 12h8.4'/%3E%3C/svg%3E")}
+/* cilj: potrebni premiki na uro do želenega povprečja */
+[data-i=goal]{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.7'/%3E%3Ccircle cx='12' cy='12' r='4.6'/%3E%3Ccircle cx='12' cy='12' r='.8'/%3E%3C/svg%3E")}
+#goal{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 10px;text-align:left;padding:9px 30px 9px 12px;position:relative}
+#goal::before{grid-row:1/3}#goal b{font-size:19px;white-space:nowrap}#goal small{font-size:14px;line-height:1.3;color:var(--soft)}#goal #goalt{grid-column:2}#goal #goalv{grid-column:3;text-align:right}#goal #goals{grid-column:2/-1}
+#goal::after{content:'';position:absolute;right:15px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.7}
+#goalf{padding:14px 16px 0}#goalr{border-top:1px solid var(--line);padding-top:12px}#goalr .big{line-height:1.1}#goalr table td{padding:7px 0}#goalr p+p{margin-top:8px}
+#sheet .box{max-height:min(82vh,760px,100%)}
 </style>
 </head>
 <body>
@@ -280,6 +287,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
       <div class="right soft" id="hours"></div></div>
     <p class="soft" id="free" hidden></p>
     <p class="err" id="err" role="alert"></p>
+    <button type="button" class="wide" id="goal" data-i="goal" aria-haspopup="dialog"><span id="goalt"></span><b id="goalv"></b><small id="goals"></small></button>
     <button class="main" id="save" data-i="ok">Shrani dan</button>
     <button type="button" class="wide danger" id="del" data-i="bin" data-k="o" hidden>Izbriši ta dan</button>
     </div>
@@ -290,7 +298,6 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
       <div><p class="soft" data-i="trend" data-k="o">Skupno povprečje</p><p class="num beam" id="avg">–</p></div>
       <div class="right"><p class="soft" data-i="clock">Stanje ur</p><p class="num" id="bal">–</p></div>
     </div>
-    <p class="soft" id="atnote" style="margin-top:8px" hidden></p>
     <p class="leave" id="leave" hidden><span class="soft" data-i="sun" data-k="g">Stanje dopusta</span><b id="leaven"></b></p>
     <div id="rack"></div>
   </div>
@@ -352,7 +359,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
     <p class="soft">Slika ostane samo na tem telefonu in ni del varnostne kopije.</p>
     <p class="err" id="bgerr" role="alert"></p>
   </div></div></div>
-  <p class="soft" id="ver">Različica 53 (2. 1. 2027)</p>
+  <p class="soft" id="ver">Različica 54 (2. 1. 2027)</p>
 </section>
 </main>
 <nav aria-label="Glavni meni"><div>
@@ -373,7 +380,7 @@ label[for=moves]{justify-content:center}button[data-i]{display:flex;align-items:
 <script>
 'use strict';
 const KEY='premiki.v1', $=id=>document.getElementById(id);
-const DEF={start:0,at:null,leave:null,leaveNew:null,leaveAt:null,shift:480,pause:40,ward:5,set:false,mode:'h',shifts:null};
+const DEF={start:0,at:null,leave:null,leaveNew:null,leaveAt:null,shift:480,pause:40,ward:5,set:false,mode:'h',shifts:null,goal:null};
 let mode='h',db={v:1,settings:{...DEF},days:{},backup:null}, cur=today(), dirty=false, blocked=false;
 
 /* ---------- izračun: vse v celih minutah ---------- */
@@ -448,6 +455,7 @@ function clean(j){
   if(!span(s.start,599999)||!whole(s.shift,1440)||!whole(s.pause,999)||!whole(s.ward,999)||base(s)<=0)bad();
   if(s.at!=null&&!goodDay(s.at)||s.leave!=null&&!goodLeave(s.leave)||s.leaveNew!=null&&!goodLeave(s.leaveNew)||s.leaveAt!=null&&!goodDay(s.leaveAt))bad();
   if(s.shifts!=null&&!(Array.isArray(s.shifts)&&s.shifts.length<=MAXT&&s.shifts.every(t=>Array.isArray(t)&&t.length===2&&whole(t[0],1439)&&whole(t[1],1439)&&t[0]!==t[1])))bad();
+  if(s.goal!=null&&!(typeof s.goal==='number'&&s.goal>0&&s.goal<1000))bad();
   const days={};
   for(const[k,d]of Object.entries(j.days)){
     if(!goodDay(k)||!d||typeof d!=='object')bad();
@@ -461,7 +469,7 @@ function clean(j){
     if(d.s){if(!whole(d.s,1440))bad();days[k].s=d.s}
     if(d.e!==undefined||d.i!==undefined){if(!whole(d.e,1439)||!whole(d.i,1439)||!away(d))bad();days[k].e=d.e;days[k].i=d.i}
   }
-  return{v:1,settings:{start:s.start,at:s.at??null,leave:s.leave??null,leaveNew:s.leaveNew??null,leaveAt:s.leaveAt??null,shift:s.shift,pause:s.pause,ward:s.ward,set:!!s.set,mode:s.mode==='t'?'t':'h',shifts:s.shifts?s.shifts.map(t=>[t[0],t[1]]):null},days,backup:typeof j.backup==='string'?j.backup:null};
+  return{v:1,settings:{start:s.start,at:s.at??null,leave:s.leave??null,leaveNew:s.leaveNew??null,leaveAt:s.leaveAt??null,shift:s.shift,pause:s.pause,ward:s.ward,set:!!s.set,mode:s.mode==='t'?'t':'h',shifts:s.shifts?s.shifts.map(t=>[t[0],t[1]]):null,goal:s.goal??null},days,backup:typeof j.backup==='string'?j.backup:null};
 }
 function load(){
   let raw=null;
@@ -564,7 +572,6 @@ function foldExtra(o){
 }
 function openExtra(o){folding.forEach(a=>a.cancel());folding=[];$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o);$('more').firstElementChild.textContent=o?'Skrij dodatke':'Dodaj transporte, ure, pavzo'}
 function preview(){
-  const at=db.settings.at;$('atnote').hidden=!at||cur>at;$('atnote').textContent=at?'Stanje je vneseno za konec dneva '+dlong(at)+', zato ga ta dan ne spremeni.':'';
   const r=readForm(),d=r.d;
   // brez vnosa pokaže bled zadnji rezultat pred tem dnem
   const none=$('moves').value.trim()==='',off=none&&!!d,last=none&&!off&&compute(db).filter(x=>x.r!==null&&x.k<cur).pop();
@@ -623,7 +630,7 @@ function nowMonth(){const t=today().slice(0,7);return monthKeys.find(k=>k<=t)??m
 const ROWI={'Premiki': ['work', 'o'], 'Dejansko delo': ['case', 'b'], 'Skupna prisotnost': ['people', 'g'], 'Dnevi s premiki': ['cal', 'g'], 'Ostali transporti': ['truck', 'b'], 'Sprememba stanja ur': ['pm', 'o'], 'Koriščenje ur': ['out', 'o'], 'Stanje ur': ['clock', 'b'], 'Dopust': ['sun', 'g'], 'Bolniška': ['med', 'o']};
 function monthIcon(){const i=document.querySelector('nav [data-tab=meseci] svg').cloneNode(true);i.setAttribute('class','ico o');i.setAttribute('viewBox','-4 -4 32 32');return i}
 function render(){
-  applyShifts();showTerms();
+  applyShifts();showTerms();showGoal();
   const rows=compute(db),z=rows[rows.length-1],w=rows.filter(x=>x.avg!==null).pop();
   $('avg').textContent=w?f1(w.avg):'–';$('bal').textContent=hm(z?z.bal:db.settings.start);rack(rows);
   const D=$('days');D.textContent='';
@@ -693,24 +700,30 @@ const NONE={'Ostali transporti':'Ta mesec ni ostalih transportov.','Sprememba st
 let sheet=null;
 function openItem(k,a){if(sheet)return;
   const s=db.settings,[want,val,how]=ITEMS[a],rows=compute(db).filter(x=>x.k.startsWith(k)&&want(x)).reverse();
-  const from=document.activeElement,w=el('div'),sh=el('div','shade'),box=el('div','box'),hd=el('header'),ic=el('span'),ti=el('div'),x=el('button','x'),inn=el('div','in');
-  w.id='sheet';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','sheeth');
-  ic.dataset.i=ROWI[a][0];ic.dataset.k=ROWI[a][1];const h=el('h2','',a);h.id='sheeth';ti.append(h,el('p','soft',cap(MON[+k.slice(5)-1])+' '+k.slice(0,4)));
   const total=[...document.querySelectorAll('#f-m-'+k+' tr')].find(t=>t.firstChild.textContent===a)?.lastChild.textContent??'';
-  x.type='button';x.setAttribute('aria-label','Zapri');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  hd.append(ic,ti,el('b','num',total),x);
+  openSheet(ROWI[a],a,cap(MON[+k.slice(5)-1])+' '+k.slice(0,4),total,inn=>{
   if(a==='Stanje ur'&&s.at)inn.append(el('p','soft','Izračunano iz stanja '+hm(s.start)+', ki si ga vnesel za konec dneva '+dlong(s.at)+'.'));
   if(!rows.length)inn.append(el('p','soft',NONE[a]??'Ta mesec ni takih dni.'));
   else{const ul=el('ul');for(const q of rows){const li=el('li'),b=el('button','row');b.type='button';
       b.append(el('span','nm',dshort(q.k)),el('b','',String(val(q))),el('span','soft',how(q,db.days[q.k],s)));
       b.onclick=()=>{if(go(q.k)){closeItem();tab('vnos')}};li.append(b);ul.append(li)}
-    inn.append(ul,el('p','soft','Tapni dan, če ga želiš odpreti ali popraviti.'))}
+    inn.append(ul,el('p','soft','Tapni dan, če ga želiš odpreti ali popraviti.'))}});
+}
+function openSheet(icon,title,sub,total,fill){ // okno s spodnjega roba; fill doda vsebino
+  const from=document.activeElement,w=el('div'),sh=el('div','shade'),box=el('div','box'),hd=el('header'),ic=el('span'),ti=el('div'),x=el('button','x'),inn=el('div','in');
+  w.id='sheet';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','sheeth');
+  ic.dataset.i=icon[0];ic.dataset.k=icon[1];const h=el('h2','',title);h.id='sheeth';ti.append(h,el('p','soft',sub));
+  x.type='button';x.setAttribute('aria-label','Zapri');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  hd.append(ic,ti,el('b','num',total),x);
+  fill(inn);
   box.append(el('div','grab'),hd,inn);w.append(sh,box);document.body.append(w);
   for(const q of['main','nav'])document.querySelector(q).inert=true;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T={duration:calm?0:300,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'};
   sheet={w,box,sh,from,T};box.animate([{transform:'translateY(100%)'},{transform:'none'}],{...T,fill:'none'});sh.animate([{opacity:0},{opacity:1}],{...T,fill:'none'});
   x.onclick=sh.onclick=()=>closeItem();x.focus({preventScroll:true});
   try{history.pushState({sheet:1},'')}catch{}
+  // tipkovnica na telefonu ne sme prekriti okna
+  const vv=window.visualViewport;if(vv){const fit=()=>{if(!w.isConnected){vv.removeEventListener('resize',fit);return}w.style.paddingBottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px'};vv.addEventListener('resize',fit)}
   // poteg navzdol zapre okno; v seznamu šele, ko je ta na vrhu
   let g=null;
   w.addEventListener('touchstart',e=>{e.stopPropagation();const t=e.touches[0];g=e.touches.length>1?null:{y:t.clientY,t:e.timeStamp,d:0,on:false,in:inn.contains(e.target)}},{passive:true});
@@ -729,6 +742,43 @@ function closeItem(back=true){if(!sheet)return;const q=sheet;sheet=null;
   if(q.from?.isConnected)q.from.focus({preventScroll:true})}
 addEventListener('popstate',()=>closeItem(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeItem()});
+/* ---------- cilj ---------- */
+// potrebno povprečje za preostale delovne dni, da bo povprečje tekočega meseca ob koncu enako cilju t
+function monthEnd(k){const d=toDate(k);return iso(new Date(d.getFullYear(),d.getMonth()+1,0,12))}
+function goalPlan(t){
+  const s=db.settings,all=compute(db).filter(x=>x.r!==null),rows=all.filter(x=>x.k.startsWith(today().slice(0,7))),done=new Set(rows.map(x=>x.k));
+  const P=rows.reduce((q,x)=>q+x.p,0),M=rows.reduce((q,x)=>q+x.m,0),avg=M?P*60/M:null,to=monthEnd(today());let R=0,n=0;
+  for(let k=today();k<=to;k=shiftDay(k,1)){if(freeDay(k)||done.has(k))continue;const d=db.days[k];if(d&&(d.v||d.s===-1))continue;const m=d?mins(d,s):base(s);if(m>0){R+=m;n++}}
+  const need=R?(t*(M+R)-P*60)/R:null,best=all.length?Math.max(...all.map(x=>x.r)):null;
+  return{avg,n,R,to,need,up:need===null?null:Math.max(0,Math.ceil(need*100-1e-6)/100),best,hit:need===null?0:all.filter(x=>x.r>=need-1e-9).length,all:all.length,top:best===null||!R?null:(P*60+best*R)/(M+R)}}
+const workdays=n=>n+' '+(n%100===1?'delovni dan':n%100===2?'delovna dneva':n%100===3||n%100===4?'delovni dnevi':'delovnih dni');
+const dm=k=>{const d=toDate(k);return d.getDate()+'. '+(d.getMonth()+1)+'.'};
+function showGoal(){const t=db.settings.goal;$('goals').textContent=$('goalv').textContent='';
+  if(!t){$('goalt').textContent='Nastavi cilj meseca';$('goals').textContent='Koliko na uro še potrebuješ';return}
+  const p=goalPlan(t);$('goalt').textContent='Cilj '+f1(t);
+  if(p.need===null){$('goals').textContent='Ta mesec ni več delovnih dni, povprečje je '+f1(p.avg);return}
+  $('goalv').textContent=p.need<=0?'dosežen':f1(p.up)+' na uro';$('goals').textContent='Še '+workdays(p.n)+' do '+dm(p.to)}
+$('goal').onclick=()=>{if(sheet)return;const q=db.settings.goal,now=toDate(today());
+  openSheet(['goal','b'],'Cilj meseca','Povprečje za '+MON[now.getMonth()]+' '+now.getFullYear(),'',inn=>{
+    const f=el('form','stack');f.id='goalf';f.noValidate=true;f.autocomplete='off';
+    f.innerHTML='<div><label for="goalin" data-i="trend" data-k="o">Želeno povprečje na uro ob koncu meseca</label><input id="goalin" inputmode="decimal" maxlength="6" placeholder="npr. 22" aria-describedby="goalerr"></div><div id="goalr" aria-live="polite"></div><p class="err" id="goalerr" role="alert"></p><button class="main" data-i="ok">Shrani cilj</button><button type="button" class="wide" id="goaldel" data-i="bin" data-k="o">Odstrani cilj</button>';
+    inn.append(f);const I=f.querySelector('#goalin'),E=f.querySelector('#goalerr'),O=f.querySelector('#goalr'),X=f.querySelector('#goaldel');
+    I.value=q?String(q).replace('.',','):'';X.hidden=!q;
+    const read=()=>{const v=I.value.trim().replace(',','.');return /^\d{1,3}(\.\d{1,2})?$/.test(v)&&+v>0?+v:NaN};
+    const draw=()=>{E.textContent='';O.textContent='';const t=read();O.hidden=isNaN(t);if(O.hidden)return;
+      const p=goalPlan(t),b=base(db.settings);
+      if(p.need===null){O.append(el('p','soft','Ta mesec ni več delovnih dni. Povprečje je '+f1(p.avg)+'. Cilj bo veljal za naslednji mesec.'));return}
+      if(p.need<=0)O.append(el('div','num','Cilj je že dosežen'));
+      else O.append(el('div','big',f1(p.up)),el('p','soft','premikov na uro moraš dosegati do '+dm(p.to)));
+      const tb=el('table');for(const[a,c]of[['Povprečje meseca zdaj',f1(p.avg)],['Preostali delovni dnevi',p.n],...(p.need>0?[['Pri '+hm(b)+' dejanskega dela',Math.ceil(p.need*b/60-1e-6)+' na dan']]:[])]){const tr=el('tr');tr.append(el('td','soft',a),el('td','',String(c)));tb.append(tr)}O.append(tb);
+      if(p.all&&p.need>p.best)O.append(el('p','','To je več od tvojega najboljšega dne ('+f1(p.best)+'). Če bi ga ponovil vsak dan, bi mesec končal pri '+f1(p.top)+'.'));
+      else if(p.all&&p.need>0)O.append(el('p','','Toliko ali več si doslej dosegel v '+p.hit+' od '+p.all+' dni.'));
+      O.append(el('p','soft','Vikendi, prazniki in označene odsotnosti so izpuščeni. Po vsakem vnosu se izračuna znova.'))};
+    I.oninput=draw;draw();
+    const save=(goal,msg)=>{if(!store({...db,settings:{...db.settings,goal}})){E.textContent=NOSAVE;return}render();closeItem();toast(msg)};
+    f.onsubmit=e=>{e.preventDefault();const t=read();
+      if(isNaN(t)){E.textContent='Vpiši želene premike na uro, npr. 22 ali 22,5.';I.focus();return}save(t,'Cilj je shranjen.')};
+    X.onclick=()=>save(null,'Cilj je odstranjen.')})};
 function tab(n){
   if(n==='meseci'&&$('tab-meseci').hidden){monthsOpen=new Set([nowMonth()]);monthKeys.forEach(k=>setFold('m-'+k,monthsOpen.has(k)))}
   if(n==='nastavitve'&&$('tab-nastavitve').hidden)FOLDS.forEach(k=>setFold(k,false));
